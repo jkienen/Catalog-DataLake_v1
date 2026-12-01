@@ -162,6 +162,9 @@ Then check, read-only:
   and its commit dates, never from its content. Check too that the project has the `.gitignore`
   Code.md requires (`.env` and `Datas/`). A missing one is reported, since a `git add -A` would
   publish both.
+- **The README.** Measure it against Step 11 of Code.md too: written as a finished project - no
+  placeholder such as "Under construction", no date, month or year - and selling the project rather than
+  documenting its business rules column by column, with one short line per script.
 - **Age.** Check the last commit of each project (`git log -1 -- Projects/<project>/`), to know which
   one is the newest example of the standard.
 
@@ -279,6 +282,8 @@ In a reference project:
   window (bucket 3) - is made only because the user asked for it. Say exactly what the output will
   look like after the fix.
 - Keep the file's bytes: BOM when it has one, CRLF.
+- A README that is touched follows Step 11 of Code.md: no placeholder, no date, no business rule
+  column by column.
 - The script is not run. When a fix needs a run to be validated, say so. The run is the user's, or
   follows "Running the project's code" in Code.md: the user's go-ahead for that script, and only for a
   read-only script.
@@ -314,7 +319,9 @@ When the user says the review is done, close with a short message:
 1. The files changed in the session, one per line.
 2. The pending items still open, by number, one line each.
 3. Anything urgent still open from Step 4, repeated.
-4. Committing is the user's step - this file does not run git commands that write.
+
+Do not remind the user to commit or list the commit as pending: committing is the user's own routine,
+and this file does not run git commands that write.
 
 # Rules that apply to every step
 

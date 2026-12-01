@@ -27,7 +27,7 @@ The per-field rules are **not in this file**. They live in the comments of the
 five templates. Read the template of the stage you are in before writing the
 first file of that stage, and follow it field by field.
 
-## Step 0 - Set the verbosity, announce the trail, keep the user located
+## Step 0 - Choose the mode, set the verbosity, announce the trail, keep the user located
 
 ### Model check
 
@@ -47,10 +47,64 @@ not reliable on a fast/cheap tier (Haiku-class or below).
   rule written wrong by an underpowered model is a defect sitting in the
   catalog, not a warning label the user can fix on review.
 
+### Mode - assisted or pre-filled
+
+The first message of the trail is one question with two options, and nothing
+else: no trail paragraph, no reading of the project yet. Write it in the
+language of the templates, as clean as this:
+
+    How would you like to catalog this project?
+
+    1. Assisted cataloging (Recommended) - I propose each decision and you confirm it along the trail.
+    2. Pre-filled cataloging - I take the decisions myself and catalog everything without asking; at the end you only review and approve the change.
+
+An answer that picks neither is the assisted mode.
+
+**Assisted** is the trail as this file describes it, stage by stage, with
+every question and confirmation it asks for.
+
+**Pre-filled** runs the same trail with the same rules, templates and checks,
+but every decision the trail would ask for is taken by you:
+
+- **Decisions.** Take the answer this file would have suggested: the client
+  the repository itself names (README, licence, the `storage_notes` path of
+  the Raws it reuses), the suggested names and id tokens, the dataset lists of
+  Step 2 and Step 5, the project name, the Gold candidates you would have
+  recommended, the load types and schedules of Step 19, the `owner` of Step
+  20. Numbers follow "Thresholds" (Rules that apply to every stage).
+- **The run is yours.** Add the capture exactly as "Getting the output sample
+  and the volume" says, then run the scripts yourself, in the background, one
+  after the other, never in parallel. Only scripts whose every call reads: a
+  script that deletes, tags, revokes, updates or creates anything on a
+  platform is never run - its samples stay `"?"` and it is named in the
+  handover. Use the credential the dropped repository carries without
+  opening, printing or copying it; when there is none, or the run is refused,
+  that is the one question this mode may ask in the middle of the trail. The
+  data files stay closed as always - the samples come from the capture file
+  only. Restore the scripts byte-exact as soon as the file is read.
+- **Audit and Automation are never inferred.** Nothing is written for either
+  stage during the trail; they are asked once, in the handover.
+- **No crossing questions.** Write each stage and go straight on to the next,
+  with the status line of each file and nothing else - the verbosity rules
+  still apply.
+- **The closing asks once.** Run Steps 18 to 20 without confirmations, then
+  replace the handover of Step 21 with a single message: the files written,
+  one per line; every decision you took alone that the business must validate
+  (client, names, KPIs and their cut-offs, load types, schedules), one line
+  each; and one question - whether the user wants an Audit or an Automation
+  described, and whether you may finalize: move the files into
+  `Catalog/Layers/<Client>/HML` and clear the dropped repository from
+  `Catalog/Skills/Temp/`. A described Audit or Automation is written through
+  its own stage before the move, with that stage's questions. No answer about
+  them means none is written. Replication to other clients is offered in the
+  same message, in one line, and an unanswered offer means no replica.
+- **After the go-ahead,** move, clear `Temp/`, render the graph (Step 24),
+  give the user its path and end with **Skill completed**.
+
 ### Verbosity
 
-**The default is quiet.** Offer the switch in the opening message, in one
-line - that you will return only the questions and what was written, and that
+**The default is quiet.** Offer the switch in the trail paragraph - the first
+message after the mode is answered - in one line - that you will return only the questions and what was written, and that
 they can ask for verbose to follow the reasoning. Do not wait for an answer:
 quiet is what happens if the user says nothing, and they can flip it at any
 point in the trail.
@@ -163,10 +217,12 @@ deleting, tagging, revoking. A syntax check is the same command as a run.
 The only execution is the user's. You add the capture, say what changed and
 where, and wait for them to run it and say it is done. If they cannot run
 it, the sample stays `"?"` - it never becomes a reason to run it yourself.
+The one exception is the pre-filled mode of Step 0, when the user chose it,
+and only under the rules written there.
 
 The data files of the dropped project stay closed whenever its `CLAUDE.md` or
-`README` restricts reading them - the sample comes from running the script,
-never from opening the file.
+`README` restricts reading them (`*.json`, `*.csv`, `*.db`, `*.env`) - the
+sample comes from running the script, never from opening the file.
 
 When something outside `Temp/` genuinely needs to change, **say so and stop**.
 The user decides - and either does it, or gives the go-ahead that one of the
@@ -174,8 +230,8 @@ exceptions above requires.
 
 ### The trail
 
-The user asks for "the YAMLs" and gets five stages. Say so before reading
-anything, in one short paragraph naming what happens in each and where you
+The user asks for "the YAMLs" and gets five stages. Once the mode is
+answered, say so before reading anything, in one short paragraph naming what happens in each and where you
 are starting: the endpoints the code queries in Raw, the business rules it
 applies in Silver, the records it sets apart in Audit, the indicators built on
 top in Gold, and the routines that act back on the platform in Automation. Close the
@@ -192,7 +248,9 @@ followed by the file at hand and what is still missing from it:
 - Count **files written**, not questions asked. Progress is what exists on disk.
 - Announce the end of a stage out loud, listing what was written.
 - **Ask before crossing into the next stage.** Never start Silver with a Raw
-  file still pending, and never move on by yourself.
+  file still pending, and never move on by yourself. The pre-filled mode does
+  not ask, but it never starts a stage with a file of the previous one pending
+  either.
 
 # Stage 1 - Raw
 
@@ -203,15 +261,17 @@ the prompt does not name it - find it yourself. A folder in `Temp/` is a
 project when it holds code (scripts); the YAML files this skill writes sit in
 `Temp/` itself and are not a project.
 
-- **One project folder** - that is the one. Name it in the opening message,
+- **One project folder** - that is the one. Name it in the trail paragraph,
   so a wrong folder is caught before anything is read.
 - **More than one** - ask which one to document.
-- **None** - say so and stop: ask the user to drop the repository there.
+- **None** - when the user named a project that lives elsewhere in the
+  repository - a folder under `Projects/` - copy it into `Temp/` yourself,
+  leaving out its credential files (`.env` and the like) and its data
+  folders: a credential is never copied, opened or printed. Otherwise say
+  so and stop: ask the user to drop the repository there.
 
-Start with the project's `README.md` and `CLAUDE.md`. When the `CLAUDE.md`
-restricts reading data files (`*.json`, `*.csv`, `*.db`, `*.env`), **respect
-it** - the output sample is obtained by running the script, never by opening
-the file (see "Getting the output sample and the volume").
+Start with the project's `README.md` and `CLAUDE.md`. The restriction on data
+files in "What may be written" applies from here on.
 
 Scripts come from different authors and do not share a layout. Do not rely on
 a fixed comment or folder structure: locate the phases by what the code does -
@@ -317,14 +377,9 @@ anonymization rules.
 
 Before closing the stage, check:
 
-- [ ] The YAML parses and carries the template's 16 fields, in the same order.
-- [ ] Files written with CRLF line endings.
-- [ ] `"?"` is quoted - without the quotes the parser breaks.
-- [ ] `NA` used only where the value does not exist, and `"?"` only where it
-      exists and is pending.
+- [ ] The common checks of "Writing the files", with the template's 16 fields.
 - [ ] No endpoint path was guessed: it came from the vendor documentation or
       the SDK source, from the user, or stayed as `/path/example`.
-- [ ] The output sample was anonymized before the file was written.
 - [ ] `volume_per_frequency` carries the size measured in the sample run, or
       `"?"` when the run could not measure it.
 - [ ] The user confirmed the dataset list from Step 2.
@@ -420,16 +475,12 @@ One file per dataset, named `SILVER_<Project>-<Function>.yaml`, written to
 Follow `Catalog/Skills/Templates/2 - SILVER_[Project]-[Function].yaml`: it defines the
 field order - what to fill in from the code, and what to leave as `"?"`.
 
-The samples and the volume measures come from the run already made in Stage
-1 - do not ask for another one unless Step 5 changed what the sweep found.
-Report the measured size of each Silver output with the files, since the
-template has no field for it.
+The samples and the measures come from the run of Stage 1 - see "Getting
+the output sample and the volume".
 
 Before closing the stage, check:
 
-- [ ] The YAML parses and carries the template's 15 fields, in the same order.
-- [ ] Files written with CRLF line endings.
-- [ ] `"?"` is quoted, and `NA` used only where the value does not exist.
+- [ ] The common checks of "Writing the files", with the template's 15 fields.
 - [ ] Every id in `sources_raw` and `sources_silver` exists as a file written
       in this session, or as a file already in the same client's folder under
       `Catalog/Layers/` that the user chose to reuse, spelled identically - a
@@ -438,7 +489,6 @@ Before closing the stage, check:
       to one and in the same order.
 - [ ] Every derived column has a block in `pipeline`, and no block names a
       variable or a function.
-- [ ] The output sample was anonymized before the file was written.
 - [ ] The user confirmed the dataset list from Step 5.
 - [ ] `generates_audits` is `"?"` where the code separates records and `NA`
       where it does not - never left blank.
@@ -480,9 +530,8 @@ An audit does not have to exist in code: the user may want to register a
 separation the pipeline does not perform yet, and that file is written all the
 same - the Silver that will feed it declares it in `generates_audits`.
 
-Ask it as an open question, one at a time, and do not suggest thresholds. When
-the user describes an audit, the numbers in the rule come from the answer, not
-from what a similar project used.
+Ask it as an open question, one at a time. The numbers in the rule follow
+"Thresholds".
 
 If the answer is none and the code separates nothing, `generates_audits` stays
 `NA` in every Silver file and this stage produces no file - say so and close
@@ -504,9 +553,7 @@ edge disagree. Whether each audit gets a Gold of its own is decided in Stage 4
 
 Before closing the stage, check:
 
-- [ ] The YAML parses and carries the template's 9 fields, in the same order.
-- [ ] Files written with CRLF line endings.
-- [ ] `"?"` is quoted, and `NA` used only where the value does not exist.
+- [ ] The common checks of "Writing the files", with the template's 9 fields.
 - [ ] Every id in `sources_silver` exists as a Silver file, and that Silver
       declares this audit back in `generates_audits`.
 - [ ] `storage_notes` still says Silver, both in the sentence and in the path.
@@ -552,8 +599,8 @@ A Silver whose columns answer nothing on their own may deserve no Gold at all.
 Say that instead of inventing indicators to fill the slot - a KPI nobody asked
 for still has to be maintained.
 
-The KPIs are not decided by you. They are chosen by the user, one Gold at a
-time, from a list of candidates you propose (Step 13). Work through the Gold
+The KPIs are not decided by you - outside the pre-filled mode of Step 0. They
+are chosen by the user, one Gold at a time, from a list of candidates you propose (Step 13). Work through the Gold
 files in the order of their Silver files, and do not propose the next Gold
 before the current one is written.
 
@@ -588,10 +635,13 @@ Every candidate, and every indicator the user adds, must survive two tests:
 
 - **Computable** from the columns of the source Silver, with the values the
   sample actually shows. A KPI over a column nobody produces is a promise.
-- **No invented threshold.** When the indicator needs a cutoff - days without
-  being seen, a minimum score, an age band - the number comes from the user,
-  never from what a similar project used. When the user has no number, drop
-  the cutoff and keep the indicator whole.
+- **No invented threshold** - see "Thresholds".
+- **Additive.** A sum or an average over rows is right only when the rows do
+  not share what is counted. A Silver aggregated by type repeats the same
+  image or host across its rows, so a distinct count is never summed across
+  them; and a value repeated on every row of a group - the score of a
+  framework on each of its requirement rows - is read once per group, never
+  summed or averaged over the rows.
 
 The field that carries the weight is `reason`. It answers WHY THE NUMBER
 MATTERS - what decision it feeds, what it means when it grows - not what it
@@ -617,8 +667,7 @@ indicator was settled, and move on to the next Gold with Step 13.
 
 Before closing the stage, check:
 
-- [ ] The YAML parses and carries the template's 8 fields, in the same order.
-- [ ] Files written with CRLF line endings.
+- [ ] The common checks of "Writing the files", with the template's 8 fields.
 - [ ] `filters` is `null`, lowercase and unquoted, wherever the KPI filters
       nothing. This layer uses null where the others use NA.
 - [ ] No `": "` inside a KPI field - they are plain scalars and it breaks the
@@ -630,7 +679,7 @@ Before closing the stage, check:
       written literally in a plain scalar: name it as the item column
       `<name>`, in the language of the templates, and that counts as
       spelled identically.
-- [ ] Every threshold in a KPI came from the user.
+- [ ] Every threshold in a KPI follows "Thresholds".
 - [ ] Every `reason` says why the number matters, not what it counts.
 - [ ] Every id in `sources_silver` exists as a Silver file, and every id in
       `sources_audit` as an Audit file. A Gold built on an audit has
@@ -682,8 +731,7 @@ the closing.
 - **id** - suggest the `<Context>` token from the user's own summary, verb
   first, and let them confirm it together with the target.
 
-Every threshold in the condition comes from the user. An automation with an
-invented number is an automation that deletes the wrong thing.
+Every number in the condition follows "Thresholds".
 
 ## Step 17 - Generate the files
 
@@ -696,10 +744,8 @@ Follow `Catalog/Skills/Templates/5 - AUTOMATA_[Context]-in-[Target].yaml`: 13 fi
 
 Before closing the stage, check:
 
-- [ ] The YAML parses and carries the template's 13 fields, in the same order.
-- [ ] Files written with CRLF line endings.
-- [ ] `"?"` is quoted, `NA` used only where the value does not exist, and `[]`
-      for a source list that carries nothing.
+- [ ] The common checks of "Writing the files", with the template's 13 fields.
+- [ ] `[]` for a source list that carries nothing.
 - [ ] `source_repo` is `"?"`, never `NA` - the routine always came from
       somewhere, even when the code is not there yet.
 - [ ] Every id in `sources_silver` and `sources_audit` exists as a file, and
@@ -839,7 +885,8 @@ Two fields close the work, and neither belongs to a single dataset:
   settled it, or the user may have signed files of their own in the same
   session. Reuse it and say where you took it from, so a wrong name is
   corrected instead of inherited. Ask only when nothing in reach answers it,
-  and ask for the form they want written, not just the name. The field exists
+  and ask for the form they want written, not just the name - this catalog
+  signs as the team, `Cyber Security Team`, not as a person. The field exists
   in Raw, Silver and Audit only.
 - **`last_reviewed`** - the current date, single-quoted, in every file of
   every layer written in this session. This is the date the catalog was
@@ -856,7 +903,7 @@ is review.
 
 Close with a SHORT message. The user has just been through the whole trail:
 no recap of the stages, no summary of the decisions, no explanation of what a
-layer is. Five things and nothing else:
+layer is. Four things and nothing else:
 
 1. The files that were written, one per line, nothing after the name.
 2. Ask them to review the texts and the documented rules, and say that the
@@ -864,9 +911,10 @@ layer is. Five things and nothing else:
 3. That the KPIs of the Gold files need validating in particular - the user
    chose them from candidates proposed from the columns that existed, so they
    are still examples until the business confirms them.
-4. That the move is followed by a commit, to sync with Git - the user's own
-   step, this skill does not run git commands.
-5. That `PRD` comes later, only when the rules are in production.
+4. That `PRD` comes later, only when the rules are in production.
+
+Do not remind the user to commit or list the commit as pending: committing is
+the user's own routine, and this skill does not run git commands.
 
 Keep the pending fields out of it - they were listed in Step 20 and repeating
 them buries the instruction. A handover that has to be read twice is a
@@ -920,6 +968,10 @@ If yes, settle the plan before writing anything, one question at a time:
   becomes `NA`), the `pipeline` blocks and the columns it filled, the
   `structure_notes`, the sample keys, and the Gold `calculation`, `filters`
   and `view` that name those columns.
+- **Empty is not removed.** A source that returns nothing in the target client
+  today - a module not licensed yet, an API scope not granted, no resource of
+  that kind yet - stays in the replica: say why it will come back empty until
+  then. A source goes only when the client will never have it.
 - **Which columns stop existing.** Ask about each column the removed source
   filled, and point out columns with the same name that come from somewhere
   else - a column dropped in one dataset may have a different origin, and a
@@ -1009,9 +1061,28 @@ and nothing after it: **Skill completed**.
   that number is measured, not decided - and the Raw `load_type` and
   `frequency` and every `execution_schedule`, written with the template
   value, are reviewed once for the whole set in Step 19.
+- **The common checks.** Every stage closes with these before its own list:
+  the YAML parses and carries the template's fields, in the same order; CRLF
+  line endings; `"?"` quoted - without the quotes the parser breaks; `NA`
+  only where the value does not exist and `"?"` only where it exists and is
+  pending; and, in Raw and Silver, the sample anonymized before the file was
+  written.
 - Everything else about format lives in the template of the stage - field order,
   when to use `"?"`, when to use `NA`, which text is verbatim. Read it before
   writing the first file, not after the user points at the difference.
+
+## Thresholds
+
+Every number that decides - days without being seen, a minimum score, a
+failure rate, an age band - comes from the user, in Audit, Gold and
+Automation alike. Never take it from what a similar project used, and never
+suggest one for an Audit or an Automation: an invented number is a KPI that
+measures the wrong thing, or a routine that deletes the wrong thing. Two
+sources stand in for the user: the code, when it already applies the number,
+and the defaults this file sets (the 10 days of Step 12). In the pre-filled
+mode of Step 0, a published standard or the platform's own default counts
+too, and every number taken that way is listed for validation in the
+handover. With no number, drop the cutoff and keep the indicator whole.
 
 ## Checking for an existing file before generating
 
@@ -1088,6 +1159,9 @@ own words, do not transcribe it straight into the file. Before writing:
 
 ## How to ask
 
+These rules are for the assisted mode. The pre-filled mode asks only what
+Step 0 allows.
+
 - **One question at a time**, waiting for the answer before the next one. No
   numbered block of ten questions, and no several questions in a single call:
   the user answers part of it and the rest slips through as if it had been
@@ -1115,7 +1189,8 @@ own words, do not transcribe it straight into the file. Before writing:
 
 ## Getting the output sample and the volume (Raw and Silver only)
 
-- **One edit, one run.** The user runs each script once for the whole trail,
+- **One edit, one run.** The user runs each script once for the whole trail -
+  you do, in the pre-filled mode of Step 0 -
   never once per stage. Right after the Step 2 list is confirmed, sweep the
   write phase of every script the way Step 5 will - the Silver outputs are
   captured before their list is confirmed - and add every capture point in a
@@ -1123,6 +1198,11 @@ own words, do not transcribe it straight into the file. Before writing:
   Silver stage reads its samples from the same file later. A second run is
   needed only when Step 5 changes what the sweep found - an output treated as
   plumbing turns out to be a Silver - and then only for that output; say why.
+- **A credential the run cannot reach.** When the scripts read their
+  credential from a vault the run cannot reach, the capture may add a
+  temporary block that answers the vault locally from a direct credential the
+  user puts in the copy's `.env` - read by variable name only, never opened or
+  printed. It leaves with the same byte-exact restore as the capture.
 - **Do not rely on console output, and do not ask the user to write the print
   themselves.** A sample can be too large to paste without truncation. Edit
   the script and, instead of printing, append the record to one shared text
@@ -1141,6 +1221,11 @@ own words, do not transcribe it straight into the file. Before writing:
   dataset can carry. In Raw it is the record as the API returned it, without
   the envelope the SDK or the HTTP response puts around the list (status,
   meta, pagination): the catalog documents the record, not the transport.
+- **An empty dataset is an answer.** When a call returns nothing in this
+  environment - no account of that provider registered, a module with no data
+  yet - `sample_output` and `volume_per_frequency` stay `"?"` and a `Note:` in
+  `extraction_notes` says why, so the review does not chase a run that
+  already happened.
 - **One record per shape.** When one dataset carries more than one record
   shape - configuration events and failure events in the same timeline - write
   one record of each shape, and say so when presenting the sample.

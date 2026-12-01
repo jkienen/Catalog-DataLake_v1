@@ -160,7 +160,7 @@ renamed or deleted.**
 
 - The other project folders in `Catalog/Skills/Temp/` - the example included -
   are REFERENCE ONLY -
-  open them, read them, copy the shared VCenter extraction from them, compare
+  open them, read them, copy the shared VMware extraction from them, compare
   the fixed files with them, never change them.
 - The rest of the catalog repository - `Catalog/Layers/`,
   `Catalog/Skills/Templates/`, the other skill files, `Catalog/Scripts/` - is
@@ -171,7 +171,7 @@ renamed or deleted.**
   section where it belongs, as a rule in this file's style: English,
   imperative, with its reason when the reason is not obvious. Say what changed
   in one line in total, in the same answer. A decision that holds only for the
-  project at hand stays in the project - its deviation table, its README -
+  project at hand stays in the project - its deviation table, its code -
   never here. This file stays generic: it serves projects of every source, so
   the facts found in one project or one source - field names, counts,
   endpoint quirks, a region, a retention - never enter it; only the method
@@ -216,7 +216,10 @@ because the scripts authenticate against production platforms:
   project holds VAULT credentials - passing its values straight to a platform
   SDK sends an internal credential to an outside service. Direct platform
   credentials are used only when the user explicitly says the `.env` contains
-  them, and the code that uses them is marked TEMP and removed before closing.
+  them, under variable names of their own (`FALCON_CLIENT_ID`), never the
+  vault's. Then the scripts stay untouched: they run through a scratchpad
+  wrapper that answers the vault calls locally with the direct credential,
+  under the identity the script asks for.
 - **Check which credential the `.env` holds before every run**, not only the
   first, by its variable names: a `BASE_URL` next to `CLIENT_ID` and
   `SECRET_ID` is the vault. When the names change in the middle of a session,
@@ -453,9 +456,8 @@ start, so it is applied only on the user's yes.
   parentheses), point it out and let the user choose: keeping the existing
   name, for the same name across projects, is a valid answer. The user
   decides what stays in the CSV: a column nobody asked for still has to be
-  maintained. A column the user rejects leaves the CSV, not the query - the
-  field it came from stays in the Raw layer while it is still interesting
-  data (see "Raw and Silver inside a script").
+  maintained. A column the user rejects leaves the CSV, not the query (see
+  "Raw and Silver inside a script").
 - **Checks** - a check becomes an `Item:` column with `Ok` / `Attention`, and
   the rule for `Ok` is stated to the user. Numbers - CPU, memory, disk, counts -
   stay numbers unless the user asks for a classification. A flag that is not a
@@ -468,10 +470,12 @@ start, so it is applied only on the user's yes.
   and one that does not. The inference is a fixed mapping in Part 0, next to
   the list of the signals known to indicate nothing, and the script prints
   anything new outside both, so the mapping can be maintained. The known
-  false positives go into the README; a feature with no signal that holds is
-  left out, and the README says why.
-- **Order** - when the reports are crossed with the inventory, the inventory
-  extraction is script `1.1` and everything else comes after it.
+  false positives are commented next to the mapping; a feature with no signal
+  that holds is left out, and the handover says why.
+- **Order** - the numbering reads as the report does: coverage first (what
+  exists and is protected), then configuration, then posture, then events.
+  When the reports are crossed with the inventory, the inventory extraction
+  is script `1.1` and everything else comes after it.
 - **Raw** - for each source, which fields the queries request beyond what
   the CSV shows, and whether the Raw layer is persisted at all (see "Raw and
   Silver inside a script"). Ask it once, for the whole project - an example
@@ -526,24 +530,54 @@ If the script cannot be run - it writes to a platform, the user said no, the
 credentials are not there yet - say that it was not validated, and keep it on
 the pending list until the end.
 
+**Review every output after it runs, before asking for validation.** A run
+that succeeds is not yet a good dataset. Read the summary again and look for:
+
+- **Signs the data is wrong** - more rows than distinct keys (a pagination
+  that repeats records), a column with one value in every row (a field the
+  API never fills, an `Item:` that flags everything or nothing), counts that
+  do not add up to the total the API reported. Find the cause before
+  presenting the output.
+- **Whether the dataset should exist at all** - read each output as the
+  person who will use it: does it answer a question nobody else answers? A
+  dataset that only shows the cover of an object (names, dates, enabled flags)
+  without what is inside, or whose essential columns fit in another dataset,
+  is folded into that one or dropped. Do this review yourself, for every
+  script, before handing the project over - the user should not be the one
+  who finds a script that does not earn its place.
+- **Whether every check is right** - for each `Item:`, pick one row flagged
+  `Attention` and confirm it against the source itself (the console, another
+  endpoint): a flag that reads one field can contradict what the platform
+  shows elsewhere.
+- **Information left behind** - a field the calls already return, or a cheap
+  call away, that would answer something the dataset does not (a version, an
+  owner, a blocked-or-only-detected flag). Offer it, with its cost.
+- **Reuse** - data another script of the project already fetches that this
+  one could carry instead of calling again, or a dataset that duplicates
+  another.
+- **Order** - once the scripts exist, whether their numbering still follows
+  Step 6, and whether the columns of each CSV still follow "Columns and
+  values"; propose the new order with the output.
+
+Present what the review found with the output, as suggestions; the user
+decides what changes.
+
 ## Step 9 - Clean the script
 
 - **Clean the transformation, not the extraction.** Once an output is
   validated, it is the spec of the Silver layer: remove every derivation,
   rename and computed value that does not end up in a column or an Item of
-  that output. The queries are the Raw layer and are not trimmed to the CSV: a
-  field or a sub-table that is interesting data stays requested even when the
-  CSV drops it - the column is removed where the record is built. A field
-  leaves a query only when it is noise (it carries nothing anyone would want
-  to read later) or when the user says the data itself is not wanted. Never
-  remove a validated column on your own initiative.
+  that output. The queries are the Raw layer and are not trimmed to the CSV
+  (see "Raw and Silver inside a script"). Never remove a validated column on
+  your own initiative.
 - **No unnecessary guards.** A check for a value that the API schema declares
   non-null, a fallback the data never takes, a unit test for a unit that never
   varies - prove it with the schema or the data, then remove it. Keep a guard
   only when removing it would produce a silently wrong result, and say which
   one and why.
 - **Nothing temporary survives.** No `TEMP` comment, no test credential, no
-  hardcoded region or base URL, no path to a test file.
+  hardcoded region or base URL, no path to a test file - in the script or
+  anywhere else in the project.
 - **Re-run and compare after cleaning.** A cleanup is a refactor too.
 
 Before calling a script finished, check:
@@ -596,21 +630,37 @@ Before calling a script finished, check:
 - **`Scripts/.env`** - never created, read or written by this skill. Tell the
   user the keys it must carry (`BASE_URL`, `CLIENT_ID`, `SECRET_ID`, the vault
   credentials) and let them write it.
-- **`Scripts/1. VCenter/1.1. Extract_Assets.py`** - when the project crosses its
+- **`Scripts/1. VMware/1.1. Extract_Assets.py`** - when the project crosses its
   reports with the server inventory, copied verbatim from the reference
-  project of the same team. The copy is not refactored: it is shared code, and
-  a fix to it is a task for every project that carries it.
+  project of the same team, and it still writes its CSV without BOM. The copy
+  is not refactored: it is shared code, and a fix to it is a task for every
+  project that carries it, never a local edit.
 
 ## Step 11 - The README
 
-Follow the README template in "The standard". Two rules on top of it:
+Follow the README template in "The standard". Three rules on top of it:
 
-- **No invented number.** The "Before" column and the Situation / Result
-  paragraphs usually carry the manual effort the project replaces ("~8 hours
-  per client"). That number comes from the user. Ask for it; if the user does
-  not have it, write the sentences without a number.
-- **Describe what the code does, as the code does it.** A script description
-  that promises a column the output does not have is wrong documentation.
+- **Written last, never as a placeholder.** The README is created here, once
+  every script is built and validated and the outputs were confirmed with the
+  user - never at the start of a Create to be filled in later. No field ever
+  carries "Under construction", "TBD" or any other placeholder: when the
+  project is built across several sessions, the README does not exist until
+  this step. The Result is an example of one run ("In one run, the inventory
+  gathered ..."), with the numbers of the validated run - or in plain words
+  when the user wants no number. No date, month or year anywhere in the
+  README: it would age the text the day after it was written.
+- **It sells the project, it does not document the rules.** The README is read
+  by people deciding whether the report matters to them: the tagline, the
+  Before / Now table and the Situation / Task / Action / Result tell the
+  problem, what changed and the gain, in business language. Filters,
+  precedences, matching and thresholds live in the code and in the Data Lake
+  catalog (the Silver `pipeline`), never in the README. Each script gets one
+  short line saying what it brings to the report - true to what the code
+  does: a line that promises data the output does not have is wrong.
+- **No invented number.** The manual effort the project replaces ("~8 hours
+  per client"), usually in the Before column and the Situation, comes from the
+  user. Ask for it; if the user does not have it, write the sentences without
+  a number.
 
 # Stage 5 - Close
 
@@ -620,21 +670,20 @@ Open every file of the target together and check:
 
 - [ ] The tree matches "The standard" - or every difference is a bucket 2 / 3
       item the user chose to keep.
-- [ ] Every script finished Step 9.
-- [ ] The README lists every script, in run order, and nothing that does not
-      exist.
+- [ ] Every script passes the Step 9 checklist, and the Step 8 review was
+      done for the project as a whole (no script left that should not exist).
+- [ ] The README follows Step 11 and lists every script, in run order, and
+      nothing that does not exist.
 - [ ] `CLAUDE.md` and `LICENCE.md` (the latter only in a project with its own
       repository) are present and match their MD5;
       `requirements.txt` is present with the reference pins.
 - [ ] `.gitignore` is present at the root and lists `.env` and `Datas/`, and
       `git ls-files` shows no `.env` and nothing under `Datas/` tracked - or
       the user was told how to untrack it.
-- [ ] No `TEMP`, no hardcoded base URL, no test credential anywhere.
 - [ ] No data file was opened, and nothing in the scratchpad was left inside
       the project.
-- [ ] Every script is UTF-8 with BOM and CRLF, and every CSV it writes is
-      UTF-8 with BOM. Markdown files are UTF-8 without BOM, and the fixed
-      files keep their own bytes (`LICENCE.md` in LF).
+- [ ] Markdown files are UTF-8 without BOM, and the fixed files keep their own
+      bytes (`LICENCE.md` in LF).
 - [ ] (Standardize) Every item of the Step 3 inventory still holds.
 - [ ] (Create with an example) Every row of the coverage table is in the new
       project, or was dropped by the user.
@@ -655,7 +704,9 @@ Close with a SHORT message:
    client in `Scripts/.env` and the platform API client behind the vault
    identity - whether or not anything leaked: they went through the tools
    and logs of the session, and rotating them closes that window.
-4. That committing is the user's step - this skill does not run git commands.
+
+Do not remind the user to commit or flag the commit as pending: committing is
+the user's own routine, and this skill does not run git commands.
 
 No recap of the stages and no explanation of the standard: the user has just
 been through it.
@@ -692,7 +743,7 @@ been through it.
   crosses its reports with the inventory. Without an inventory, the platform
   folder is `1.` and nothing is set apart.
 - Source folders are numbered in run order: `N. <Source>/`, where `<Source>` is
-  the platform (`VCenter`, `EDR`, `IDP`, `Tenable`).
+  the platform (`VMware`, `EDR`, `IDP`, `Tenable`).
 - Scripts inside them are numbered `N.M.`, with the folder number first.
 
 ## Naming
@@ -701,10 +752,6 @@ been through it.
   feeds other scripts (the inventory); `Generate_` for a script that produces a
   report dataset. When a project of the same kind already uses one verb for
   the same job, follow it.
-- The shared inventory extraction (`1. VCenter/1.1. Extract_Assets.py`) is
-  copied verbatim and still writes its CSV without BOM. It is shared code: a
-  change to it is a task for every project that carries it, never a local
-  edit.
 - The object of the script and the object of its output match: `2.1.
   Generate_Controllers.py` writes `HealthIDP-Controllers.csv`. Renaming one
   renames the other.
@@ -763,9 +810,9 @@ if not os.path.exists(dir_to_save_csv_unwatched):
     os.makedirs(dir_to_save_csv_unwatched)
 
 # Check if comparison files exist, if so, they will be read
-dir_entry = os.path.join(current_dir, f"../../Datas/{formatted_date}/Entry/vcenter-assets_{formatted_date}.json")
+dir_entry = os.path.join(current_dir, f"../../Datas/{formatted_date}/Entry/vmware-assets_{formatted_date}.json")
 if os.path.exists(dir_entry):
-    with open(dir_entry, encoding="utf-8") as file: data_vcenter = json.load(file)
+    with open(dir_entry, encoding="utf-8") as file: data_vmware = json.load(file)
 else: print("Pending files!"); sys.exit(1)
 
 # <Platform> query: <what it returns>
@@ -865,7 +912,7 @@ if os.path.exists(env_path):
 
             #################################### Part 5: Departments Population & Unwatched Separation ->
 
-            # Build a lookup: mac_address -> vcenter record
+            # Build a lookup: mac_address -> vmware record
             ...
 
 
@@ -928,7 +975,7 @@ What the skeleton implies:
   `BASE_URL`, `CLIENT_ID`, `SECRET_ID`. Scripts read it as `../.env`.
 - The platform credentials come from the vault, by identity, in Part 2. The
   reference projects use placeholder identities - `crowdstrike_sample`,
-  `crowdstrike_audits_sample`, `crowdstrike_parent_sample`, `vcenter_sample`,
+  `crowdstrike_audits_sample`, `crowdstrike_parent_sample`, `vmware_sample`,
   `tenable_sample` - and lists such as the departments come from
   `default-depts-sample`; replace them with the identities your vault holds.
   Which identity a project uses is the user's answer, never copied from the
@@ -959,9 +1006,11 @@ What the skeleton implies:
 - Column names are English, Title Case, with spaces: `Host Name`, `Last Seen`,
   `Risk Score`. Units go in parentheses: `CPU Max Usage (%)`, `Storage Total (GB)`,
   `Inspected Requests (7d)`.
-- Order: `Department` and `Server VM` first when the dataset is crossed with
-  the inventory; then identity, state and numbers; then any score; then the
-  `Item:` columns; then the reference stamp.
+- Order, read as whoever opens the file: `Department` and `Server VM` first
+  when the dataset is crossed with the inventory; then identity; then state
+  and the values that explain it; then numbers and scores; then the `Item:`
+  columns; long free text (a description) last among them; then the
+  reference stamp, which never moves from the last three columns.
 - The empty value is the string `-`, defined once per script as `empty` and
   applied to the whole frame with `fillna` before saving.
 - **Checks** are `Item: <Check>` with `Ok` or `Attention`, and `-` when the
@@ -998,8 +1047,9 @@ The layers of the Data Lake catalog map onto the parts of every script:
 - **A column leaves the report where the record is built.** The field it came
   from stays in the query - a KB the user did not want as a column is still
   requested, so the Raw layer keeps it.
-- **A field leaves a query** only when it is noise, or when the user says the
-  data itself is not wanted - not because the CSV does not show it.
+- **A field leaves a query** only when it is noise (it carries nothing anyone
+  would want to read later), or when the user says the data itself is not
+  wanted - not because the CSV does not show it.
 - **Keeping a field is not a reason to derive from it.** A derivation that
   reaches no output is dead code (Step 9), whatever the Raw layer carries.
 - **Persisting Raw is a per-project decision.** The scripts write the Silver
@@ -1048,7 +1098,18 @@ The layers of the Data Lake catalog map onto the parts of every script:
     finished record, the longest inactivity among the current ones) and
     confirm it by watching one record cross the limit.
 - Pagination is a `while True` loop that stops on the platform's own signal
-  (`hasNextPage`, the total count), never on a fixed number of pages.
+  (`hasNextPage`, the total count), never on a fixed number of pages. With
+  offset pagination:
+  - pass a fixed sort on a unique field - without one, pages can repeat some
+    records and skip others while the total still matches; the validation
+    run checks that the distinct keys equal the rows;
+  - advance the offset by what the API counts, not by the rows received - an
+    endpoint can cap the page below the limit asked, or return several rows
+    per counted object;
+  - some endpoints reject offsets near 10 000: narrow the query with a filter
+    that fits the dataset's purpose, or use the export variant;
+  - a 429 in the middle of the read can be transient even with quota left:
+    retry the page after a pause before treating it as a failure.
 
 ## Crossing with the inventory
 
@@ -1057,7 +1118,7 @@ The layers of the Data Lake catalog map onto the parts of every script:
 - The department comes from the inventory's `Department`; the VM name from
   `Asset VM`.
 - Workstations follow the fixed rule of the reference project
-  (`TI-SERVICEDESK`, with the host name as the VM) instead of the inventory.
+  (`IT-SERVICEDESK`, with the host name as the VM) instead of the inventory.
 - A host that matches nothing goes to `Unwatched/`.
 
 ## Messages and error handling
@@ -1091,7 +1152,7 @@ leave the block out when there is none:
     > <One sentence: what the project turns into what.>
 
     <p align="center">
-      <img src="../../Catalog/Files/concept-<project>.png" alt="<what the graph shows, layer by layer>">
+      <img src="../../Catalog/Files/concept-<project>.gif" alt="<what the graph shows, layer by layer>">
     </p>
 
     <table width="100%">
@@ -1113,7 +1174,7 @@ leave the block out when there is none:
 
     **Action:** <what the pipeline does, in business language>
 
-    **Result:** <what changed>
+    **Result:** <an example of one run, with no date: "In one run, ...">
 
     ---
 
@@ -1306,11 +1367,6 @@ The skill never adds a call that writes to a platform. A write call the user
 asks for is written, reviewed with them line by line, and never run by the
 skill - the first run of an action on production is the user's.
 
-## Raw and Silver are separate
-
-The Silver layer is measured against the validated output and the Raw layer
-is not - the full rule is in "Raw and Silver inside a script" and Step 9.
-
 ## Short answers cover the whole question
 
 When the user answers a question about several items with "yes", "go ahead
@@ -1320,7 +1376,6 @@ act on the reply.
 
 ## Sensitive data
 
-- Data files stay closed (see "What may be written").
 - Summaries never print identifying columns - names, e-mails, UPNs, accounts,
   hosts, IPs, MACs, OUs, people who changed a configuration. Print how many
   are filled instead.
