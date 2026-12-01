@@ -1,0 +1,65 @@
+id: SILVER_HealthCloudSec-Compliance
+layer: silver
+project: CloudSec Health Check Report
+sources_raw:
+- RAW_Crowdstrike-ComplianceFrameworks
+- RAW_Crowdstrike-CloudIOMsByRule
+- RAW_Crowdstrike-K8SClusters
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 07:00 AM and on the 1st of the month at 07:00 AM
+filters: |-
+  The Silver layer keeps only the records that meet the following conditions:
+
+  - Only the reported frameworks: NIST CSF v2.0 and, for each platform present in the environment, the latest version of its CIS benchmark. The other frameworks are discarded.
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  One row per requirement of each reported framework, with the framework and section scores (a function, in NIST CSF).
+
+  Platform:
+
+  NIST for NIST CSF v2.0, always reported. For the CIS benchmarks, the benchmark's platform: the platforms present come from the providers with assessed configuration rules (GCP, AWS, Azure, OCI) and from the Kubernetes clusters - the managed service of each cluster (GKE, EKS, AKS, OpenShift), and Kubernetes whenever there is at least one Kubernetes cluster or rule. For each platform present, the latest version of its CIS benchmark is reported, chosen by version number; a platform without a benchmark generates no rows.
+
+  Framework Score / Section Score / Posture Score:
+
+  The posture scores of the framework, the section and the requirement; "-" when the platform does not compute the score.
+
+  Requirement Code:
+
+  The official code of the requirement in the framework (for example DE.AE-02 or 1.1.1).
+
+  Assessed:
+
+  True when the requirement has a score, that is, when some rule assesses it in the environment.
+structure_notes: |-
+  The data sources will be organized into the columns Framework, Platform, Authority, Framework Score, Section, Section Score, Requirement Code, Requirement, Posture Score, Assessed, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-B/Silver/HealthCloudSec/YYYY-MM-DD/Compliance.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Framework": "NIST CSF v2.0",
+    "Platform": "NIST",
+    "Authority": "NIST",
+    "Framework Score": 35,
+    "Section": "DETECT",
+    "Section Score": 15,
+    "Requirement Code": "DE.AE-02",
+    "Requirement": "Potentially adverse events are analyzed to better understand associated activities",
+    "Posture Score": 10,
+    "Assessed": true,
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-30"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

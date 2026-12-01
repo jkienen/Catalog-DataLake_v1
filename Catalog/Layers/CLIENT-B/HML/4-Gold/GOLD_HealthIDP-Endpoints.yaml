@@ -1,0 +1,49 @@
+id: GOLD_HealthIDP-Endpoints
+layer: gold
+project: IDP Health Check Report
+sources_silver:
+- SILVER_HealthIDP-Endpoints
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Endpoints with unconstrained delegation, except domain controllers
+  calculation: count of distinct Host Name values with Delegation containing Unconstrained.
+  filters: only endpoints with Endpoint Type different from Domain Controller. Endpoints without an AD account (Delegation equal to "-") are not included.
+  reason: a machine with unconstrained delegation stores the Kerberos ticket of every user who authenticates to it, including domain administrators, and whoever compromises it can reuse those tickets to impersonate them. On domain controllers the configuration is expected, but on any other machine it is one of the most direct routes to AD compromise, and the expected value is zero.
+  view: numeric count by reference month, detailed in a list with Host Name, Endpoint Type, OU, and Delegation. This identifies the machine and whether the delegation can be replaced by constrained delegation.
+
+- title: Percentage of servers without the Falcon sensor
+  calculation: ratio of endpoints with the Falcon Installed item column equal to Attention over the total number of endpoints.
+  filters: only endpoints with Endpoint Type equal to Server or Domain Controller.
+  reason: AD knows the server and it authenticates to the domain, but it has neither EDR nor identity protection installed. It is the blind spot seen from the identity side, which complements the coverage measured by the Falcon inventory - a server without a sensor does not appear in the console and therefore is not followed up by any other report.
+  view: percentage by reference month, detailed in a list with Host Name, Endpoint Type, OS Version, and Last Activity. The last activity next to it separates the server in use, which needs the sensor, from the one that can already be decommissioned.
+
+- title: Endpoints with an attack path
+  calculation: count of distinct Host Name values with the Has Attack Path item column equal to Attention, broken down by Endpoint Type.
+  filters: null
+  reason: from these machines there is a chain of permissions, sessions, or associations that leads to a privileged domain asset. Each one is a ready starting point for escalation, and cutting the path - removing the privileged session, the delegated permission, or the local administrator - reduces the surface more than fixing machines without a path.
+  view: numeric count by reference month and by endpoint type, detailed in a list with Host Name, Endpoint Type, Risk Severity, and Top Risk Factor.
+
+- title: Percentage of endpoints with SMB Signing disabled
+  calculation: ratio of endpoints with the SMB Signing Disabled item column equal to Attention over the total number of endpoints, broken down by Endpoint Type.
+  filters: null
+  reason: without SMB signing, the authentication received by the machine can be intercepted and relayed to another server in NTLM relay attacks, one of the most widely used techniques for lateral movement and escalation from a single compromised workstation. The fix is a group policy setting, and the percentage measures how far it has already been applied.
+  view: percentage by reference month and by endpoint type, detailed in a list with Host Name, Endpoint Type, OU, and OS Version. The OU indicates which group policy needs to be adjusted.
+
+- title: Servers with the print spooler service running
+  calculation: count of distinct Host Name values with the Spooler Service Running item column equal to Attention.
+  filters: only endpoints with Endpoint Type equal to Server.
+  reason: the print service is rarely needed on a server and is a known vector for authentication coercion and remote code execution. Turning it off where it is not used eliminates the exposure without business impact, and the number measures how many servers still carry this unnecessary risk.
+  view: numeric count by reference month, detailed in a list with Host Name, OS Version, and Roles. The server roles next to it show whether it is actually a print server.
+
+- title: Inactive computer accounts still enabled in AD
+  calculation: count of distinct Host Name values with Inactive true and AD Enabled true.
+  filters: endpoints without an AD account (AD Enabled equal to "-") are not included.
+  reason: the machine is no longer seen, but the computer account remains valid and able to authenticate to the domain. It is an orphaned credential that no one monitors, useful for persistence after a compromise, and it usually comes from machines decommissioned without the AD removal process. The number supports the routine of disabling these accounts.
+  view: numeric count by reference month, detailed in a list with Host Name, Endpoint Type, OU, Last Activity, and Password Last Change. The two dates next to it show how long the machine has been idle.
+last_reviewed: '2026-11-23'

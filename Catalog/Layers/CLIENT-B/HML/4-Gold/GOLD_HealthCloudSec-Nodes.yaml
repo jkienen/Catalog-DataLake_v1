@@ -1,0 +1,43 @@
+id: GOLD_HealthCloudSec-Nodes
+layer: gold
+project: CloudSec Health Check Report
+sources_silver:
+- SILVER_HealthCloudSec-Nodes
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Container hosts without the Falcon sensor
+  calculation: count of distinct Node Name values with Attention on the Falcon Sensor item.
+  filters: null
+  reason: a host running containers without the Falcon sensor has no protection at all - neither for the host operating system nor for the containers it runs. A container compromise on that host can escalate to the host itself without generating a detection, and it is the most direct entry point for an attacker who is already in the container environment.
+  view: numeric count by reference month, detailed in a list with Node Name, Cluster Name, Cloud Name, OS, and Last Seen. This identifies each host that needs the installation and whether it is still active.
+
+- title: Container hosts without container visibility
+  calculation: count of distinct Node Name values with Container Visibility equal to False and Ok on the Falcon Sensor item.
+  filters: null
+  reason: the host has the sensor and appears as protected, but the containers it runs are not seen - Falcon does not know which images run there and does not detect behavior inside them. This gap is easy to overlook because the host is not included in the count of hosts without a sensor, and it is usually resolved with the correct sensor version or mode.
+  view: numeric count by reference month, detailed in a list with Node Name, Cluster Name, Sensor Type, Sensor Version, and Container Runtime Version. This identifies whether the lack of visibility is concentrated in one sensor type, version, or runtime.
+
+- title: Monitored container hosts
+  calculation: count of distinct Node Name values split between cluster nodes (Cluster Name different from "-") and standalone hosts (Cluster Name equal to "-").
+  filters: null
+  reason: it is the report's coverage base for container hosts. Separating cluster nodes from standalone Docker hosts shows how much of the fleet runs outside Kubernetes, where there is no Admission Controller or admission policy and protection depends solely on the host sensor.
+  view: numeric count by host type and by reference month, detailed in a list with Node Name, Cluster Name, Cloud Name, and OS. This tracks the growth of the fleet and the migration between standalone hosts and clusters.
+
+- title: Container hosts by sensor version
+  calculation: count of distinct Node Name values grouped by Sensor Version.
+  filters: hosts with Sensor Version different from "-".
+  reason: an outdated sensor does not receive the latest detections and fixes, and on container hosts the version also determines support for container visibility and for new runtimes. The spread of versions shows whether the sensor update policy is reaching these hosts as it reaches the rest of the fleet.
+  view: numeric count by Sensor Version and by reference month, detailed in a list with Node Name, Sensor Type, and Container Visibility. This identifies each host on the oldest versions.
+
+- title: Container hosts by operating system
+  calculation: count of distinct Node Name values grouped by OS.
+  filters: null
+  reason: an unsupported operating system stops receiving security fixes, and on a container host a kernel vulnerability is shared by all the containers it runs. Tracking the distribution across months reveals the hosts that fell behind on updates.
+  view: numeric count by OS and by reference month, detailed in a list with Node Name, Cluster Name, and Kubernetes Version. This identifies each host on an old system.
+last_reviewed: '2026-11-30'

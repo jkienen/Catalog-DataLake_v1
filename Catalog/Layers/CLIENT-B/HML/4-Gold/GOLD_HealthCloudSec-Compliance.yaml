@@ -1,0 +1,37 @@
+id: GOLD_HealthCloudSec-Compliance
+layer: gold
+project: CloudSec Health Check Report
+sources_silver:
+- SILVER_HealthCloudSec-Compliance
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Cloud posture score by framework
+  calculation: value of Framework Score by Framework and Platform (the value repeats on every row of the framework).
+  filters: rows with Framework Score different from "-".
+  reason: it summarizes in a single number the cloud environment's adherence to NIST CSF 2.0 and to the CIS benchmarks of each platform present. It is the indicator that speaks to audit and the board, and its evolution across months shows whether remediations are actually bringing the environment closer to the framework.
+  view: numeric score by Framework and Platform per reference month, broken down by Section with Section Score. This identifies the section that pulls the score down.
+
+- title: Cloud posture score by framework section
+  calculation: value of Section Score by Framework and Section (the value repeats on every row of the section).
+  filters: rows with Section Score different from "-".
+  reason: in NIST CSF 2.0 the sections are the functions - govern, identify, protect, detect, respond and recover - and in the CIS benchmarks they are the platform's technical areas. The score by section shows in which function or area the environment is weakest and directs the remediation effort.
+  view: numeric score by Framework and Section per reference month, detailed in a list with Requirement Code, Requirement and Posture Score. This identifies the lowest-scoring requirement in each section.
+
+- title: Framework requirements with a low score
+  calculation: count of distinct Requirement Code per Framework with Assessed equal to True and Posture Score lower than 50.
+  filters: null
+  reason: an assessed requirement with a score below half indicates that most of the resources it covers are out of line with what is expected. These are the requirements that drag the framework score down the most and the first to present in an audit as a known gap with an action plan.
+  view: numeric count by Framework and by reference month, detailed in a list with Section, Requirement Code, Requirement, and Posture Score. This is how the per-requirement action plan is built.
+
+- title: Framework requirements not assessed
+  calculation: count of distinct Requirement Code values by Framework with Assessed equal to False.
+  filters: null
+  reason: a requirement without a score is neither compliant nor non-compliant - there is simply no rule assessing it in the environment, due to a missing resource, a lack of connector permission, or a lack of platform coverage. The framework score only applies to the assessed requirements, and this number shows the size of what it does not cover.
+  view: numeric count by Framework and by reference month, detailed in a list with Section, Requirement Code, and Requirement, and with the framework's percentage of assessed requirements. This distinguishes the expected gap from the gap caused by a lack of coverage.
+last_reviewed: '2026-11-30'

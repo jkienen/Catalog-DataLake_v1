@@ -1,0 +1,83 @@
+id: SILVER_HealthCloudSec-Clusters
+layer: silver
+project: CloudSec Health Check Report
+sources_raw:
+- RAW_Crowdstrike-K8SClusters
+- RAW_Crowdstrike-K8SClusterCounts
+- RAW_Crowdstrike-AdmissionPolicies
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 06:00 AM and on the 1st of the month at 06:00 AM
+filters: NA
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  One row per monitored Kubernetes cluster.
+
+  KAC Installed / KAC Version / KAC Last Seen / Last Seen:
+
+  The cluster's Kubernetes Admission Controller coverage (installed, version and last communication) and the last time the cluster was seen. Converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty.
+
+  Admission Enforcement / Image Assessment / Unassessed Images:
+
+  The API does not report which admission policy applies to each cluster: the active policy with the highest precedence (lowest number) is used and, when none is active, the default policy. Admission Enforcement is "Disabled" when the policy or all of its rules are turned off; otherwise, the actions of the active rules (Alert, Block, or "Alert / Block" when both are present). Image Assessment is Enabled or Disabled according to the image assessment of the policy's default rule group, and Unassessed Images is the handling that this group gives to unassessed images.
+
+  Nodes / Pods / Containers / Unidentified Containers:
+
+  Cluster counts obtained per cluster; "-" when the count fails.
+
+  Containers With Sensor / Sensor Coverage (%):
+
+  Containers with a sensor and the percentage coverage (containers with a sensor over the total, with one decimal place), only when the cluster has seen containers; "-" in all other cases.
+
+  Item: Admission Controller:
+
+  "Ok" when the Kubernetes Admission Controller is installed on the cluster; "Attention" otherwise.
+
+  Item: Node Sensor:
+
+  "Ok" when at least one node of the cluster is seen by the sensor; "Attention" when none is - the cluster's containers are then left without visibility.
+structure_notes: |-
+  The data sources will be organized into the columns Cluster Name, Cluster Id, Provider, Cloud Service, Region, Kubernetes Version, Cluster Status, Management Status, KAC Installed, KAC Version, KAC Last Seen, Admission Enforcement, Image Assessment, Unassessed Images, Last Seen, Nodes, Pods, Containers, Containers With Sensor, Sensor Coverage (%), Unidentified Containers, Item: Admission Controller, Item: Node Sensor, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-B/Silver/HealthCloudSec/YYYY-MM-DD/Clusters.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Cluster Name": "prod-cluster-01",
+    "Cluster Id": "aaaa1111-bbbb-2222-cccc-3333dddd4444",
+    "Provider": "GCP",
+    "Cloud Service": "GKE (Google Kubernetes Engine)",
+    "Region": "us-central1",
+    "Kubernetes Version": "1.35",
+    "Cluster Status": "Active",
+    "Management Status": "Not managed",
+    "KAC Installed": true,
+    "KAC Version": "1007.1024.0003302.15",
+    "KAC Last Seen": "2026-11-29",
+    "Admission Enforcement": "Alert",
+    "Image Assessment": "Disabled",
+    "Unassessed Images": "Allow Without Alert",
+    "Last Seen": "2026-11-29",
+    "Nodes": 0,
+    "Pods": 0,
+    "Containers": 0,
+    "Containers With Sensor": "-",
+    "Sensor Coverage (%)": "-",
+    "Unidentified Containers": 103367,
+    "Item: Admission Controller": "Ok",
+    "Item: Node Sensor": "Attention",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-30"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

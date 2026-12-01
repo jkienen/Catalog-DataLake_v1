@@ -1,0 +1,90 @@
+id: SILVER_HealthCloudSec-Connectors
+layer: silver
+project: CloudSec Health Check Report
+sources_raw:
+- RAW_Crowdstrike-CSPMAccountsGCP
+- RAW_Crowdstrike-CSPMAccountsAWS
+- RAW_Crowdstrike-CSPMAccountsAzure
+- RAW_Crowdstrike-CSPMAzureManagementGroups
+- RAW_Crowdstrike-CloudAccountsOCI
+- RAW_Crowdstrike-CSPMScanSchedule
+- RAW_Crowdstrike-ImageRegistries
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 02:00 AM and on the 1st of the month at 02:00 AM
+filters: NA
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  One row per connector: each registered cloud account (GCP project, folder or organization, AWS account, Azure subscription or management group, OCI tenancy) and each connected image registry.
+
+  Connector Type / Provider / Scope:
+
+  Connector Type is Cloud Account or Image Registry. Provider is the cloud provider (GCP, AWS, Azure, OCI) or the registry type in readable text (Docker Hub, Harbor, Google Artifact Registry and others; an unknown type is only capitalized). Scope is the registration level: the GCP account's parent type, Organization or Account in AWS, Subscription or Management Group in Azure, Tenancy in OCI, and Registry for the registries.
+
+  Connector Name / Connector Id:
+
+  Name and identifier of the account at the provider (display name and parent id in GCP, account id in AWS, subscription or management group id in Azure, tenancy OCID in OCI); for the registries, the user-defined nickname (or the address) and the registry id. The name falls back to the id when not provided.
+
+  Status:
+
+  Registration status in readable text: the platform's enum prefix is removed and the words are separated (Operational, Setup Incomplete); for the registries, the state with its parts separated (Pending Next Refresh, Error - Credentials Expired).
+
+  Status Detail:
+
+  For the accounts, the conditions that are not met (reason and message) and the service account permissions that are not operational, separated by "; "; "-" when there are none. The registries have no detail.
+
+  Last Scan / Next Scan:
+
+  For the accounts, the last completed scan and the next scan in the schedule of the account's platform; for the registries, the last and the next registry refresh. Converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty.
+
+  Created At / Last Update:
+
+  Creation and last update dates of the record (for the registries, the last update is that of the last refresh). Converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty.
+
+  Item: Connector Operational:
+
+  "Ok" when the account status is Operational or when the registry is not in an error state; "Attention" in all other cases.
+
+  Item: Permissions:
+
+  "Ok" when no permission condition of the account fails and all the service account permissions are operational; "Attention" otherwise. "-" for the registries.
+
+  Item: Credentials:
+
+  "Ok" when the account's service account is authenticated or when the registry credential is valid; "Attention" when a service account condition fails or when the registry credential is expired - by the expired flag or by a credential error state.
+structure_notes: |-
+  The data sources will be organized into the columns Connector Type, Provider, Connector Name, Connector Id, Scope, Status, Status Detail, Last Scan, Next Scan, Created At, Last Update, Item: Connector Operational, Item: Permissions, Item: Credentials, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-B/Silver/HealthCloudSec/YYYY-MM-DD/Connectors.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Connector Type": "Cloud Account",
+    "Provider": "GCP",
+    "Connector Name": "Example Project",
+    "Connector Id": "123456789012",
+    "Scope": "Project",
+    "Status": "Operational",
+    "Status Detail": "MissingPermissions: Compute Viewer; Compute Viewer: Provisioned",
+    "Last Scan": "2026-11-30",
+    "Next Scan": "2026-11-30",
+    "Created At": "2023-06-29",
+    "Last Update": "2026-01-15",
+    "Item: Connector Operational": "Ok",
+    "Item: Permissions": "Attention",
+    "Item: Credentials": "Ok",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-30"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

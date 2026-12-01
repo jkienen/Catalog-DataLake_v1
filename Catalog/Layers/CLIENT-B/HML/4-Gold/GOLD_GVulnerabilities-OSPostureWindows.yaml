@@ -1,0 +1,43 @@
+id: GOLD_GVulnerabilities-OSPostureWindows
+layer: gold
+project: Vulnerability Management
+sources_silver:
+- SILVER_GVulnerabilities-OSPostureWindows
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Most failed operating system checks
+  calculation: for each operating system check item, except the Reboot Pending item, percentage of hosts with Attention over the hosts evaluated in that item, presented as a ranking from most failed to least failed.
+  filters: consider, in each item, only hosts with a value different from "-", that is, evaluated in that check.
+  reason: each failed check is an operating system protection control that is turned off or unavailable, such as Credential Guard, Secure Boot or kernel code integrity. Ordering the controls by failure rate shows which failure is widespread across the fleet, and a widespread failure usually has a single cause, such as a group policy or an installation image, that can be fixed all at once. Without this ranking, remediation becomes host-by-host work and the most frequently missing controls remain missing.
+  view: ranking per reference month, with the percentage and number of hosts in Attention for each item, detailed in a list with Host Name, Host Type, Host System and the failed item. Host System shows whether failures are concentrated in a particular Windows version, which separates a configuration problem from a version limitation.
+
+- title: Hosts with pending patches
+  calculation: count of distinct Host Id with Pending Patches greater than zero and sum of Pending Patches, grouped by Host Type.
+  filters: null
+  reason: a pending patch is a fix that is already available and not yet applied, which makes it the cheapest backlog to eliminate in the entire vulnerability management process. The host count shows the reach of the problem and the patch sum shows the size of the backlog. When it grows, patch distribution is failing even before reaching the prioritization stage.
+  view: host count and patch sum per reference month and per Host Type, detailed in a list with Host Name, Host System, Pending Patches, Active Patches and Last Patch Confirmed, sorted by number of pending patches. Last Patch Confirmed separates the host that just received patches from the one that has been stalled for a long time.
+
+- title: Hosts with a pending reboot
+  calculation: count of distinct Host Id with the Reboot Pending item equal to Attention, grouped by Host Type.
+  filters: null
+  reason: many Windows patches only take effect after a reboot, and until then the host remains vulnerable even with the update installed. These hosts appear as remediated in patch reports without actually being protected. The indicator is especially relevant for servers, where a reboot depends on a maintenance window and is often postponed.
+  view: numeric count per reference month and per Host Type, detailed in a list with Host Name, Host System, Last Patch Confirmed and Pending Patches. Last Patch Confirmed shows how long the reboot has been pending since the last applied patch.
+
+- title: Fully compliant hosts
+  calculation: percentage of hosts with no item in Attention, including the Reboot Pending item, over the total of evaluated hosts.
+  filters: consider only hosts with OS Score different from "-", that is, with a posture assessment.
+  reason: it is the executive number for operating system posture, the fraction of the Windows fleet that meets all evaluated controls at the same time. A single failed control already opens a door, which is why full compliance is more demanding and more honest than the average score. Tracked month over month, it shows whether remediation campaigns are actually bringing hosts fully into compliance or only improving isolated controls.
+  view: percentage per reference month, as a time series, per Host Type, detailed in a list of non-compliant hosts with Host Name, Host System, OS Score and the number of items in Attention. The number of items separates the host that fails one control from the one that fails several.
+
+- title: Operating system score
+  calculation: mean and median of OS Score, grouped by Host Type and by Host System.
+  filters: consider only hosts with OS Score different from "-", that is, with a posture assessment.
+  reason: the Zero Trust Assessment score summarizes operating system posture in a number comparable across months and across host groups. Splitting by host type and by Windows version shows which combinations pull the average down and where a configuration or migration campaign would have the most effect. A drop in the score without a drop in compliance indicates widespread degradation in controls that have not yet failed.
+  view: mean and median per reference month, per Host Type and per Host System, as a time series, detailed in a list with Host Name, Host System, OS Score and Last Assessment. Last Assessment shows whether each host's score is recent or comes from an old assessment.
+last_reviewed: '2026-10-01'

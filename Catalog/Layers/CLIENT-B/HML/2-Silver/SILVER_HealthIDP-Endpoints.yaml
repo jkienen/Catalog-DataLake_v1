@@ -1,0 +1,133 @@
+id: SILVER_HealthIDP-Endpoints
+layer: silver
+project: IDP Health Check Report
+sources_raw:
+- RAW_Crowdstrike-IDPEndpoints
+- RAW_Crowdstrike-Assets
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 02:00 AM and on the 1st of the month at 02:00 AM
+filters: |-
+  Discards mobile devices (endpoints with the mobile device role).
+  Keeps active endpoints and, among the inactive ones, only those whose computer account is still enabled in AD (which can still authenticate).
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Last Activity / Account Created / Password Last Change:
+
+  Converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty. Last Activity is the entity's last activity; the other two come from the AD computer account.
+
+  Host Name:
+
+  Endpoint host name; when absent, the entity's display name.
+
+  Mac Address:
+
+  Union of the host's physical address and connection address, obtained from the Falcon device inventory by agent id, deduplicated, sorted and with the "-" separator replaced by ":". Falls back to ["-"] when the endpoint has no sensor or the host is not found in the inventory.
+
+  Domain / OU:
+
+  Domain (converted to lowercase) and OU of the AD computer account; "-" when the endpoint has no AD account.
+
+  Endpoint Type:
+
+  The first type role present on the entity, in this order of precedence: Domain Controller, Server, VDI and Workstation. Without a type role, it uses the operating system target (server becomes "Server" and workstation becomes "Workstation"); "-" when neither provides it.
+
+  Roles:
+
+  The entity's other roles (except type roles), converted into a readable label, without the " Role" suffix and joined by commas; "-" when there are none.
+
+  Falcon Installed:
+
+  True when the endpoint has a Falcon sensor agent id; false otherwise.
+
+  ZTA Score:
+
+  Zero Trust score of the endpoint; "-" when not provided.
+
+  AD Enabled:
+
+  Enabled state of the AD computer account; "-" when the endpoint has no AD account.
+
+  Delegation:
+
+  Kerberos delegation allowed for the AD computer account, read from the account control flags: "Unconstrained" for unconstrained delegation and "Constrained (Protocol Transition)" for constrained delegation with protocol transition, joined by commas when both apply. "None" when the account has no delegation; "-" when the endpoint has no AD account.
+
+  Risk Severity:
+
+  Capitalized risk severity of the entity; "-" when not provided.
+
+  Top Risk Factor:
+
+  The endpoint's highest-scoring risk factor, ignoring the watchlist flag (WATCHED), converted into a readable label - capitalized words, with acronyms such as LDAP, LDAPS, NTLM, SMB, SPN, RPC, DNS and KRBTGT kept in uppercase. Falls back to "-" when the endpoint has no risk factors.
+
+  Item: Falcon Installed:
+
+  "Ok" when the endpoint has a Falcon sensor and "Attention" when it does not.
+
+  Item: <risk factor>:
+
+  A column is created for each risk factor found on any endpoint in the execution, except the watchlist flag (WATCHED), with the same readable label as Top Risk Factor. It receives "Attention" when the factor is present on the endpoint and "Ok" when it is not. The set of these columns varies between executions, depending on the factors found.
+
+  Reference Month / Reference Year / Reference Date:
+
+  Month (MM), year (YYYY) and date (YYYY-MM-DD) of the execution, added as the last columns.
+structure_notes: |-
+  The data sources will be organized into the columns Last Activity, Host Name, Mac Address, Domain, OU, Endpoint Type, Roles, OS Version, Falcon Installed, Agent Version, ZTA Score, AD Enabled, Account Created, Password Last Change, Delegation, Inactive, Stale, Watched, Risk Score, Risk Severity, Top Risk Factor, Item: Falcon Installed, Item: Abnormal Service Access, Item: Authenticate As Any Domain User With Certificate Request Agent Without Any Restrictions, Item: Duplicated Local Administrator, Item: Has Attack Path, Item: Inactive Account, Item: LDAPS Channel Binding, Item: LDAP Signing Disabled, Item: New Server Access, Item: Shared Endpoint, Item: Shared Endpoint Used By Privileged User, Item: SMB Signing Disabled, Item: Spooler Service Running, Item: Stale Account, Item: Suspicious SPN, Item: Unmanaged Endpoint Used By Privileged User, Item: Unmanaged Host, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-B/Silver/HealthIDP/YYYY-MM-DD/Endpoints.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Last Activity": "2026-11-19",
+    "Host Name": "dc02-site1.ad.example.net",
+    "Mac Address": [
+      "00:50:56:aa:bb:01"
+    ],
+    "Domain": "ad.example.net",
+    "OU": "ad.example.net/Domain Controllers/ABC/AD-GC",
+    "Endpoint Type": "Domain Controller",
+    "Roles": "DNS Server, Domain Controllers Admin",
+    "OS Version": "Windows Server 2025 Standard 10.0 (26100)",
+    "Falcon Installed": true,
+    "Agent Version": "8.10.21408.0",
+    "ZTA Score": 90,
+    "AD Enabled": true,
+    "Account Created": "2025-03-06",
+    "Password Last Change": "2026-10-30",
+    "Delegation": "Unconstrained",
+    "Inactive": false,
+    "Stale": false,
+    "Watched": false,
+    "Risk Score": 0.39,
+    "Risk Severity": "Normal",
+    "Top Risk Factor": "LDAPS Channel Binding",
+    "Item: Falcon Installed": "Ok",
+    "Item: Abnormal Service Access": "Ok",
+    "Item: Authenticate As Any Domain User With Certificate Request Agent Without Any Restrictions": "Ok",
+    "Item: Duplicated Local Administrator": "Ok",
+    "Item: Has Attack Path": "Ok",
+    "Item: Inactive Account": "Ok",
+    "Item: LDAPS Channel Binding": "Attention",
+    "Item: LDAP Signing Disabled": "Attention",
+    "Item: New Server Access": "Ok",
+    "Item: Shared Endpoint": "Ok",
+    "Item: Shared Endpoint Used By Privileged User": "Ok",
+    "Item: SMB Signing Disabled": "Ok",
+    "Item: Spooler Service Running": "Attention",
+    "Item: Stale Account": "Ok",
+    "Item: Suspicious SPN": "Ok",
+    "Item: Unmanaged Endpoint Used By Privileged User": "Ok",
+    "Item: Unmanaged Host": "Ok",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-19"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthIDP"
+last_reviewed: '2026-11-23'

@@ -1,0 +1,43 @@
+id: GOLD_HealthCloudSec-Risks
+layer: gold
+project: CloudSec Health Check Report
+sources_silver:
+- SILVER_HealthCloudSec-Risks
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Open cloud risks by severity
+  calculation: count of distinct Risk Id values grouped by Severity.
+  filters: null
+  reason: a cloud risk combines factors that seem small in isolation - an identity with administrative privilege and a non-rotated credential, an exposed machine with a vulnerability - into a concrete attack path. It is the view closest to what an attacker would exploit first, and the evolution across months shows whether these paths are being closed.
+  view: numeric count by Severity and by reference month, detailed in a list with Cloud Provider, Account Name, Rule Name, Score, and Days Open. This identifies each risk to address.
+
+- title: Critical and high risks open for more than 30 days
+  calculation: count of distinct Risk Id values with Severity equal to Critical or High and Days Open greater than 30.
+  filters: null
+  reason: a serious risk that remains open for more than a month stops being a recent finding and becomes exposure accepted without a formal decision. The number measures the cloud team's response capacity and points to the risks that need an owner, a deadline, or a documented acceptance.
+  view: numeric count by reference month, detailed in a list with Cloud Provider, Account Name, Rule Name, Severity, Score, First Seen, Days Open, and Remediation. This allows following up on each old risk with the suggested remediation plan.
+
+- title: Average age of open cloud risks
+  calculation: average of Days Open.
+  filters: null
+  reason: shows how long, on average, cloud risks remain open. A growing average age indicates that risks are accumulating without treatment, even if the quantity seems stable.
+  view: numeric average by reference month, detailed by Severity with the average of Days Open. This verifies whether the most serious risks are being addressed faster.
+
+- title: Cloud risks by service category
+  calculation: count of distinct Risk Id values grouped by Service Category.
+  filters: null
+  reason: shows where the cloud attack paths are - identity, compute, storage, network. In the cloud, identity usually concentrates the most serious risks, because a credential with excessive privilege gives access to everything else.
+  view: numeric count by Service Category and by reference month, detailed in a list with Rule Name, Asset Type, Severity, and Risk Factors. This identifies the risk pattern of each category.
+
+- title: Cloud risks by account
+  calculation: count of distinct Risk Id values grouped by Cloud Provider and Account Name.
+  filters: null
+  reason: points to the accounts that concentrate the attack paths and helps decide which team needs to act first. An account with many serious risks is usually also the one with the most misconfigurations and exposed resources, and deserves a full review.
+  view: numeric count by Cloud Provider and Account Name and by reference month, detailed by Severity. This distinguishes the account with many minor risks from the account with critical risks.
+last_reviewed: '2026-11-30'

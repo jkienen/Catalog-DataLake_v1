@@ -1,0 +1,66 @@
+id: SILVER_HealthCloudSec-ExposedAssets
+layer: silver
+project: CloudSec Health Check Report
+sources_raw:
+- RAW_Crowdstrike-ExposedCloudAssets
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 06:30 AM and on the 1st of the month at 06:30 AM
+filters: NA
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  One row per cloud resource flagged as publicly exposed.
+
+  Cloud Provider:
+
+  Provider in readable text (GCP, AWS, Azure, OCI).
+
+  Exposed To Internet / Access Range / Exposure Method:
+
+  The exposure details the platform calculated for the resource; "-" for resources flagged as exposed whose exposure has not yet been analyzed.
+
+  Highest Severity / Misconfigurations:
+
+  The highest severity and the number of misconfigurations of the resource; "-" when not provided.
+
+  First Seen / Created At:
+
+  First time the resource was seen and its creation date at the provider. Converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty.
+structure_notes: |-
+  The data sources will be organized into the columns Cloud Provider, Account Name, Account Id, Region, Service, Service Category, Resource Type, Resource Id, Asset Id, Exposed To Internet, Access Range, Exposure Method, Highest Severity, Misconfigurations, First Seen, Created At, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-B/Silver/HealthCloudSec/YYYY-MM-DD/ExposedAssets.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Cloud Provider": "GCP",
+    "Account Name": "Example Project",
+    "Account Id": "projects/123456789012",
+    "Region": "us-south1",
+    "Service": "Cloud Storage",
+    "Service Category": "Storage",
+    "Resource Type": "Bucket",
+    "Resource Id": "//storage.googleapis.com/example-bucket",
+    "Asset Id": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d|gcp|global|global|storage.googleapis.com/Bucket|//storage.googleapis.com/example-bucket",
+    "Exposed To Internet": true,
+    "Access Range": "Global Access",
+    "Exposure Method": "Public Permissions",
+    "Highest Severity": "High",
+    "Misconfigurations": 4,
+    "First Seen": "2025-01-27",
+    "Created At": "2025-01-27",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-30"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

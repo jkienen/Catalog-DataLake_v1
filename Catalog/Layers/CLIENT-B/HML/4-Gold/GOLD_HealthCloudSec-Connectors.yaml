@@ -1,0 +1,43 @@
+id: GOLD_HealthCloudSec-Connectors
+layer: gold
+project: CloudSec Health Check Report
+sources_silver:
+- SILVER_HealthCloudSec-Connectors
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Cloud connectors out of operation
+  calculation: count of distinct Connector Id values with Attention on the Connector Operational item.
+  filters: null
+  reason: a connector that is not operational - incomplete account registration, disconnected account, registry in error - leaves an entire cloud account or registry without assessment, and all the other indicators in this report become blind to it with nothing indicating the absence. It is the first number to look at, because a nonzero value means that part of the environment is simply not being seen.
+  view: numeric count by reference month, detailed in a list with Connector Type, Provider, Connector Name, Scope, Status, and Status Detail. This distinguishes the registration that was never completed from the connector that was working and stopped.
+
+- title: Cloud connectors with missing permissions
+  calculation: count of distinct Connector Id values with Attention on the Permissions item.
+  filters: null
+  reason: when the Falcon service account does not have all the permissions, the platform assesses only part of the account's resources - the services without permission are left out of the configuration rules, the risks, and the exposure. The account appears as covered and operational, which makes this gap easy to overlook, and each connector in this condition needs the permissions granted by the cloud team.
+  view: numeric count by reference month, detailed in a list with Provider, Connector Name, and Status Detail. This shows which permissions are missing in each account and whether the gap covers services in use.
+
+- title: Cloud connectors with expired credentials
+  calculation: count of distinct Connector Id values with Attention on the Credentials item.
+  filters: null
+  reason: an expired credential or a service account that fails to authenticate interrupts the connector's collection without any visible warning in the rest of the report - the registry stops having its images assessed and the account stops being scanned. It is the simplest failure to fix and, for that reason, the one that should least remain open from one month to the next.
+  view: numeric count by reference month, detailed in a list with Connector Type, Provider, Connector Name, Status, and Last Update. This identifies how long ago the credential stopped working.
+
+- title: Cloud connectors by type and provider
+  calculation: count of distinct Connector Id values grouped by Connector Type and Provider.
+  filters: null
+  reason: shows what is actually connected to Falcon Cloud Security - how many accounts from each provider and how many image registries - and is the coverage base against which all the other indicators are read. An account or registry that the business uses and that does not appear here is a blind spot that no other indicator can reveal.
+  view: numeric count by Connector Type and Provider and by reference month, detailed in a list with Connector Name, Scope, and Status. This compares coverage across months and reveals a connector that was added or removed.
+
+- title: Connected image registries
+  calculation: count of distinct Connector Id values with Connector Type equal to Image Registry.
+  filters: null
+  reason: Falcon only assesses the vulnerabilities and detections of images in registries connected to it, so this number directly limits visibility over container images. If the registries used by the teams grow and this number does not keep pace, images start running without any assessment.
+  view: numeric count by reference month, detailed in a list with Provider, Connector Name, Status, and Last Scan. This checks which registries are connected and whether each one is updating.
+last_reviewed: '2026-11-30'
