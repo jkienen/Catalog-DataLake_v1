@@ -1,0 +1,19 @@
+id: AUTOMATA_Reclassify-User-Accounts-in-Crowdstrike
+layer: automation
+project: IDP Health Check Report
+description: |-
+  Reclassification of User Accounts — Crowdstrike:
+
+  Update in Identity Protection the classification of the accounts whose current classification differs from the one expected by the OU and job title rules, applying the value of the Expected Account Type column (Human, Programmatic or Executive).
+sources_silver: []
+sources_audit:
+- AUDIT_HealthIDP-MisclassifiedUsers
+target: Crowdstrike
+frequency: Weekly
+execution_schedule: Sundays at 07:30 AM and on the 1st of the month at 07:30 AM
+filters: |-
+  Retrieve only the accounts with the Account Type Changed column marked as true.
+pipeline: |-
+  The SOAR tool will be responsible for retrieving the processed data from the Audit layer, applying the necessary filters, and automatically reassigning the accounts' classification in Identity Protection, grouping the accounts by expected classification and sending up to 1000 accounts per call. Accounts with a manually confirmed classification are also reclassified, since the OU rule always prevails.
+source_repo: "CYBER__HealthIDP"
+last_reviewed: '2026-11-19'

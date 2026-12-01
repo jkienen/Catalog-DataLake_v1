@@ -1,0 +1,23 @@
+id: AUTOMATA_Delete-Unwatched-Assets-in-Crowdstrike
+layer: automation
+project: EDR Health Check Report
+description: |-
+  Removal of Unmatched Assets — Crowdstrike:
+
+  Remove from Crowdstrike the assets that have no Mac Address match in the VMware inventory and whose Last Seen is more than 10 days old.
+sources_silver: []
+sources_audit:
+- AUDIT_HealthEDR-UnwatchedLinux
+- AUDIT_HealthEDR-UnwatchedMac
+- AUDIT_HealthEDR-UnwatchedWindows
+target: Crowdstrike
+frequency: Monthly
+execution_schedule: On the 10th of the month at 06:00 AM
+filters: |-
+  Perform the action only on the records with the following conditions:
+
+  - Last Seen: more than 10 days relative to the reference date
+pipeline: |-
+  The SOAR tool will be responsible for retrieving the processed data from the Audit layer, applying the necessary filters, and removing the assets in Crowdstrike.
+source_repo: "?"
+last_reviewed: '2026-08-10'

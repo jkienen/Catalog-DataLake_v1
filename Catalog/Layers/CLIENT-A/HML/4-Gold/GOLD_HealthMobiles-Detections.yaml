@@ -1,0 +1,55 @@
+id: GOLD_HealthMobiles-Detections
+layer: gold
+project: Mobiles Health Check Report
+sources_silver:
+- SILVER_HealthMobiles-Detections
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Critical detections on mobile devices
+  calculation: sum of Critical Severity.
+  filters: null
+  reason: critical detections in Falcon for Mobile indicate an ongoing attack against the device, not just a weak configuration - such as protected traffic being decrypted by an intermediary. Each occurrence calls for immediate investigation of the device and the user, because credentials and session data may have been exposed, and a month with none is the expected result.
+  view: numeric count by reference month, broken down in a list with Detection, Tactic, Technique, Devices and Last Detection. This shows which attack occurred, how many devices it reached and whether it was still happening at the end of the month.
+
+- title: Traffic interception detections
+  calculation: sum of Detections for the patterns with Technique equal to Adversary-in-the-Middle.
+  filters: Technique igual a Adversary-in-the-Middle.
+  reason: traffic interception happens when the device connects to a hostile network or accepts a fake certificate, allowing a third party to read or alter communications that should be protected. Unlike configuration detections, it is an attacker's action, and recurrence on the same devices usually points to public Wi-Fi networks or improperly installed certificate profiles.
+  view: numeric count by reference month, broken down in a list with Detection, Detections, Devices and Last Detection. This separates an isolated event on one device from a pattern repeated across several, which suggests a shared compromised network.
+
+- title: Total detections on mobile devices
+  calculation: sum of Detections.
+  filters: null
+  reason: it is the baseline for the mobile fleet's monthly detection volume and the reference for the other indicators. An increase without a change in fleet size indicates worsening posture or new malicious activity, and a drop after an awareness or policy action shows that it had an effect.
+  view: numeric count by reference month, broken down in a list with Detection, Detections, Devices and the four severity columns. This identifies which types explain the variation in the total.
+
+- title: Insecure posture detections
+  calculation: sum of Detections for the patterns with Tactic equal to Insecure security posture.
+  filters: Tactic igual a Insecure security posture.
+  reason: insecure posture detections arise from the device's own configuration - missing screen lock, app installation from outside the store, unknown sources or debugging enabled - and not from an attacker. Measuring how much of the monthly volume comes from them separates what is solved with device policy and user awareness from what requires investigation, and directs the team's effort to the right place.
+  view: numeric count by reference month, broken down in a list with Detection, Detections and Devices. This shows which configuration concentrates the detections and how many users need guidance.
+
+- title: Reach of each detection type
+  calculation: Devices by Detection, sorted from greatest to smallest reach.
+  filters: null
+  reason: the same detection volume can mean a few devices repeating the problem or a problem spread across the fleet, and the response differs in each case - the first is solved with direct contact, the second with a policy change. Comparing Devices with Detections per type shows which of the two situations is happening.
+  view: bar chart by Detection with Devices and Detections side by side, by reference month. This distinguishes a type concentrated on a few devices from a type distributed across the fleet.
+
+- title: Distribution of mobile detections by severity
+  calculation: sum of Critical Severity, High Severity, Medium Severity and Low Severity, each one separately.
+  filters: null
+  reason: the distribution by severity is the month's risk profile - a high volume concentrated in low severity calls for hygiene actions at scale, while any amount in critical or high severity calls for an immediate response. Tracking the proportion from month to month shows whether risk is migrating to the most severe bands.
+  view: stacked bar chart by reference month, one band per severity, broken down in a list with Detection and the amount in each severity. This shows which types feed each band.
+
+- title: Distinct detection types on mobile devices
+  calculation: count of distinct Pattern Id values.
+  filters: null
+  reason: the mobile fleet usually repeats the same few detection types month after month, so a new type appearing is a sign of new behavior - a different app, a new attack technique or a change in the users' environment. The number serves as a trigger to look closely at what entered the list.
+  view: numeric count by reference month, broken down in a list with Pattern Id, Detection, Tactic and Technique. This allows the month's list to be compared with the previous month's and the type that appeared for the first time to be identified.
+last_reviewed: '2026-11-26'

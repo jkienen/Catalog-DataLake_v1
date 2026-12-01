@@ -1,0 +1,37 @@
+id: GOLD_HealthIDP-Detections
+layer: gold
+project: IDP Health Check Report
+sources_silver:
+- SILVER_HealthIDP-Detections
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Critical and high detections in the month
+  calculation: sum of Critical Severity and High Severity.
+  filters: null
+  reason: these are the identity detections most likely to represent a real attack - use of a stolen credential, escalation, or lateral movement - and each one should have a recorded response. It is the number that shows leadership the real pressure on identities, separated from the noise of low-severity detections, and the first to investigate when it rises.
+  view: numeric count by reference month, detailed in a list with Detection, Tactic, Technique, Critical Severity, High Severity and Last Detection. This shows which behaviors generated the severe alerts and when they last occurred.
+
+- title: Total number of detections in the month
+  calculation: sum of Detections.
+  filters: null
+  reason: it is the baseline for the volume of identity detections. A jump from one month to the next indicates an ongoing attack or a change in the environment - a new rule, an application integrated with SSO, a network change - and a sustained drop indicates adjustments that reduced the noise. Without the historical series, there is no way to separate an atypical month from a trend.
+  view: numeric count by reference month, detailed in a list with Detection, Tactic and Detections.
+
+- title: New detection patterns in the month
+  calculation: count of Pattern Id values present in the reference month and absent in the previous reference month.
+  filters: null
+  reason: a behavior that had never fired in the environment is the clearest sign of something different happening - a new technique, an account used in an unprecedented way, an infrastructure change. These patterns deserve investigation before being accepted as noise, because once normalized they stop drawing attention. The indicator only becomes meaningful from the second month of history onward.
+  view: numeric count by reference month, detailed in a list with Pattern Id, Detection, Tactic, Technique, Detections, and Last Detection.
+
+- title: Concentration of detections in the most frequent patterns
+  calculation: ranking of Detection by Detections, with each pattern's share of the month's sum of Detections.
+  filters: null
+  reason: a few patterns usually concentrate most of the volume, and they are generally anomalous behavior detections triggered by factors specific to the environment. They are the tuning or exclusion candidates that most reduce the SOC's triage load, and reviewing them frees attention for the detections that matter. Reading the share, and not just the volume, shows when a single pattern starts to dominate the month.
+  view: ranking by reference month with Detection, Tactic, Detections, share of the total and the counts by severity (Critical Severity, High Severity, Medium Severity and Low Severity).
+last_reviewed: '2026-11-19'

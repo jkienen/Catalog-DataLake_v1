@@ -1,0 +1,84 @@
+id: SILVER_HealthMobiles-AssetsAndroid
+layer: silver
+project: Mobiles Health Check Report
+sources_raw:
+- RAW_Crowdstrike-Assets
+- RAW_Crowdstrike-AssessmentHealth
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 02:00 AM and on the 1st of the month at 02:00 AM
+filters: |-
+  The Silver layer keeps only the records that meet the following conditions:
+
+  - Mobile devices (product type Mobile); servers, workstations and other hosts in the inventory are discarded.
+  - Devices with Host OS = Android. Mobile devices with other systems (iOS) are discarded until they are added to the list of reported systems.
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Last Seen:
+
+  Converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and reformatted to YYYY-MM-DD.
+
+  Host State:
+
+  Capitalization of the device's raw status (Normal, or Contained when the device is isolated from the network).
+
+  Overall Score / OS Score / Sensor Score:
+
+  Cross-referenced from the device's security posture assessment (Zero Trust Assessment), matching by device id: Overall Score receives the overall score, OS Score the operating system score and Sensor Score the sensor configuration score. Devices without an assessment receive "-".
+
+  Item: <sinal>:
+
+  One column per signal assessed in the Zero Trust Assessment, first the operating system signals and then the sensor signals - unlike the EDR Health Check, both parts of the assessment are used. The value is "Ok" when the signal meets the criterion and "Attention" when it does not or when the device did not report the signal (unknown result). Devices without an assessment receive "-" in all items.
+structure_notes: |-
+  The data sources will be organized into the columns Last Seen, Host Id, Host Name, User Email, Host OS, OS Version, Device Model, Host State, Agent Version, Overall Score, OS Score, Sensor Score, Item: App side loading (Android), Item: Bootloader unlocked (Android), Item: Developer options enabled (Android), Item: Falcon app trusted (Android), Item: Key store trusted (Android), Item: Lock screen set (Android), Item: Device integrity (Android), Item: Google Play Protect enabled (Android), Item: Storage encrypted (Android), Item: Verified boot state (Android), Item: SE Linux enabled (Android), Item: VPN status (Android), Item: Allow upload of APK files (Android), Item: Connected Bluetooth devices (Android / iOS), Item: Filename visibility (Android), Item: Currently installed apps (Android), Item: Network contain during MITM attacks (Android / iOS), Item: Block malicious network connections (Android / iOS), Item: Remote attestation (Android), Item: Monitor network using VPN (Android), Item: Connected Wi-Fi networks (Android / iOS), Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/HealthMobiles/YYYY-MM-DD/AssetsAndroid.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Last Seen": "2026-11-23",
+    "Host Id": "aaaa1111bbbb2222cccc3333dddd4444",
+    "Host Name": "mary.major__350000000000001",
+    "User Email": "mary.major@example.com",
+    "Host OS": "Android",
+    "OS Version": "Android 16",
+    "Device Model": "SM-A156M",
+    "Host State": "Normal",
+    "Agent Version": "2026.10.4260004",
+    "Overall Score": 92,
+    "OS Score": 84,
+    "Sensor Score": 100,
+    "Item: App side loading (Android)": "Attention",
+    "Item: Bootloader unlocked (Android)": "Ok",
+    "Item: Developer options enabled (Android)": "Ok",
+    "Item: Falcon app trusted (Android)": "Ok",
+    "Item: Key store trusted (Android)": "Ok",
+    "Item: Lock screen set (Android)": "Attention",
+    "Item: Device integrity (Android)": "Ok",
+    "Item: Google Play Protect enabled (Android)": "Ok",
+    "Item: Storage encrypted (Android)": "Ok",
+    "Item: Verified boot state (Android)": "Ok",
+    "Item: SE Linux enabled (Android)": "Ok",
+    "Item: VPN status (Android)": "Ok",
+    "Item: Allow upload of APK files (Android)": "Ok",
+    "Item: Connected Bluetooth devices (Android / iOS)": "Ok",
+    "Item: Filename visibility (Android)": "Ok",
+    "Item: Currently installed apps (Android)": "Ok",
+    "Item: Network contain during MITM attacks (Android / iOS)": "Ok",
+    "Item: Block malicious network connections (Android / iOS)": "Ok",
+    "Item: Remote attestation (Android)": "Ok",
+    "Item: Monitor network using VPN (Android)": "Ok",
+    "Item: Connected Wi-Fi networks (Android / iOS)": "Ok",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-26"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthMobiles"
+last_reviewed: '2026-11-26'

@@ -1,0 +1,43 @@
+id: GOLD_HealthCloudSec-Detections
+layer: gold
+project: CloudSec Health Check Report
+sources_silver:
+- SILVER_HealthCloudSec-Detections
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Container detections in the month by severity
+  calculation: sum of Detections grouped by Severity.
+  filters: null
+  reason: it is the volume of suspicious activity and image problems that Falcon found in containers during the month. Separating by severity prevents the high volume of image hygiene findings from hiding the few serious detections that call for investigation.
+  view: numeric sum by Severity and by reference month, detailed in a list with Detection, Detection Type, Detections, and Last Detection. This identifies the type that concentrates each severity.
+
+- title: Runtime and drift detections in containers
+  calculation: sum of Detections with Detection Type equal to Runtime or Drift.
+  filters: null
+  reason: unlike image detections, which point to problems before execution, runtime and drift detections indicate behavior happening in a running container - a binary that was not in the image, a suspicious process, an escape attempt. These are the detections that may represent an attack in progress and need triage.
+  view: numeric sum by reference month, detailed in a list with Detection, Detection Type, Severity, Detections, Prevented, Containers, and Last Detection. This identifies what was blocked and what was only detected.
+
+- title: Unblocked container detections
+  calculation: sum of Detections minus Prevented.
+  filters: rows with Prevented different from "-".
+  reason: an unblocked detection means the suspicious behavior was seen but kept running. A high volume points to prevention policies in detection-only mode or to behavior types the policy does not cover, and each serious occurrence needs manual investigation.
+  view: numeric sum by reference month, detailed in a list with Detection, Severity, Detections, and Prevented. This identifies the detection type that most often escapes blocking.
+
+- title: Most frequent container detection types
+  calculation: sum of Detections grouped by Detection, limited to the top 10.
+  filters: null
+  reason: shows the recurring problems of the container environment. An image detection type that repeats across hundreds of images usually has a single cause - a base image, a standard Dockerfile - and fixing the source eliminates the entire volume.
+  view: numeric sum by Detection and by reference month, detailed with Detection Type, Severity, Images, and Containers. This sizes the reach of each type.
+
+- title: Container detections by type
+  calculation: sum of Detections grouped by Detection Type.
+  filters: null
+  reason: separates image hygiene - what is detected before execution - from runtime behavior. The proportion between the types shows whether the effort should go to the image build pipeline or to incident response in containers.
+  view: numeric sum by Detection Type and by reference month, detailed by Severity. This compares the evolution of each type across months.
+last_reviewed: '2026-11-30'

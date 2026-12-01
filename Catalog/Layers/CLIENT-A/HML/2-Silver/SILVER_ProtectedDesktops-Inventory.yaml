@@ -1,0 +1,96 @@
+id: SILVER_ProtectedDesktops-Inventory
+layer: silver
+project: Protected Desktops
+sources_raw:
+- RAW_Crowdstrike-IDPEndpoints
+- RAW_Crowdstrike-Assets
+- RAW_Netskope-Clients
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 02:00 AM and on the 1st of the month at 02:00 AM
+filters: |-
+  From Identity Protection, only workstations and VDIs are included (mobile devices are left out) - the active ones and, among the inactive ones, those that still have the computer account enabled in AD. They are the only rows of the dataset.
+  From Falcon, only workstations with a sensor (Windows and Mac) are queried.
+  From Netskope, only Windows and Mac devices are queried.
+  Desktops that only Falcon or Netskope see are not included in the dataset: the two platforms serve only to state the situation of each AD desktop.
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  One row per desktop known to Identity Protection. Falcon is cross-referenced by the sensor id (the entity's agent id) and, when absent, by the host's short name (the part before the first dot, in lowercase); when more than one Falcon host has the same name, the most recently seen one prevails. Netskope is cross-referenced by the host's short name; when more than one device has the same name, the one in the best situation prevails (installed, then with more active modules, then with the most recent event).
+
+  Host Name:
+
+  Endpoint host name; when absent, the entity's display name.
+
+  Users:
+
+  The AD accounts (in lowercase) of the users associated with the desktop in Identity Protection - those who log on to it and the registered owner -, plus the last logged-on user reported by the Falcon sensor (disregarding the machine account, ending in "$", and the system accounts), deduplicated, in alphabetical order and joined by commas. "-" when none of the sources reports a user.
+
+  Domain / OU:
+
+  Domain (converted to lowercase) and OU of the AD computer account; "-" when the endpoint has no AD account.
+
+  Desktop Type:
+
+  The first type role present in the entity, in this order of precedence: Domain Controller, Server, VDI and Workstation; without a type role, the operating system target is used. Only "Workstation" and "VDI" reach the dataset.
+
+  Host System / IP Address:
+
+  Operating system name and last IP of the endpoint in Identity Protection; "-" when not reported.
+
+  Last Activity:
+
+  Most recent activity of the entity, converted from UTC to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty.
+
+  Host State:
+
+  "Ligada" when the entity's most recent activity is within the last 3 days and "Desligada" when it is older; "-" when there is no date.
+
+  Falcon Installed / Falcon Online / Falcon Version:
+
+  Falcon Installed is true when a Falcon host matches the desktop. Falcon Online is true when that host was seen by Falcon in the last 3 days. Falcon Version is the sensor version; "-" when no host matches.
+
+  Netskope Installed / Netskope Web Filter / Netskope Private Access / Netskope Version:
+
+  Netskope Installed is true when a Netskope device matches the desktop and neither the overall client status nor the Internet Security status is uninstalled. Netskope Web Filter is true when the Internet Security service status is enabled. Netskope Private Access is true when the Private Access status is enabled. Netskope Version is the client version; "-" when no device matches.
+
+  Reference Month / Reference Year / Reference Date:
+
+  Month (MM), year (YYYY) and date (YYYY-MM-DD) of the execution, added as the last columns.
+structure_notes: |-
+  The data sources will be organized into the columns Host Name, Users, Domain, OU, Desktop Type, Host System, IP Address, Last Activity, Host State, Falcon Installed, Falcon Online, Falcon Version, Netskope Installed, Netskope Web Filter, Netskope Private Access, Netskope Version, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/ProtectedDesktops/YYYY-MM-DD/Inventory.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Host Name": "wks-0101.corp.example.com",
+    "Users": "john.smith",
+    "Domain": "corp.example.com",
+    "OU": "corp.example.com/EXAMPLE/UNITS/STATE/CITY/SALES DIVISION/SALES DEPARTMENT/INSIDE SALES/COMPUTER",
+    "Desktop Type": "Workstation",
+    "Host System": "Windows 11 Pro 10.0 (26200)",
+    "IP Address": "10.20.30.40",
+    "Last Activity": "2026-11-23",
+    "Host State": "Ligada",
+    "Falcon Installed": true,
+    "Falcon Online": true,
+    "Falcon Version": "8.10.21408.0",
+    "Netskope Installed": true,
+    "Netskope Web Filter": true,
+    "Netskope Private Access": true,
+    "Netskope Version": "141.1.14.2843",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-23"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__ProtectedDesktops"
+last_reviewed: '2026-11-23'

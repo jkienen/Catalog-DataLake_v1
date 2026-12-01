@@ -1,0 +1,69 @@
+id: SILVER_HealthCloudSec-Risks
+layer: silver
+project: CloudSec Health Check Report
+sources_raw:
+- RAW_Crowdstrike-CloudRisks
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 02:00 AM and on the 1st of the month at 02:00 AM
+filters: |-
+  The Silver layer keeps only the records that meet the following conditions:
+
+  - Risks marked as disabled (muted) are discarded.
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  One row per open cloud risk, sorted from highest to lowest score.
+
+  Risk Factors / Insight Categories:
+
+  The names of the risk factors and the risk categories, separated by commas; "-" when there are none.
+
+  First Seen / Last Seen:
+
+  Converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty.
+
+  Days Open:
+
+  Days between the first time the risk was seen (local date) and the execution date.
+
+  Remediation:
+
+  The summary of the remediation plan suggested by the platform; "-" when there is none.
+structure_notes: |-
+  The data sources will be organized into the columns Cloud Provider, Account Name, Account Id, Rule Name, Risk Id, Severity, Score, Risk Factors, Insight Categories, Asset Type, Service Category, Asset Region, First Seen, Last Seen, Days Open, Remediation, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/HealthCloudSec/YYYY-MM-DD/Risks.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Cloud Provider": "GCP",
+    "Account Name": "Example Project",
+    "Account Id": "projects/123456789012",
+    "Rule Name": "Identity with unrotated credentials has administrator privileges",
+    "Risk Id": "aaaa1111-bbbb-2222-cccc-3333dddd4444|1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d|gcp|projects/123456789012|global|iam.googleapis.com/ServiceAccount|//iam.googleapis.com/projects/example-project/serviceAccounts/100000000000000000001",
+    "Severity": "High",
+    "Score": 70,
+    "Risk Factors": "Administrative permissions, Unrotated Credentials",
+    "Insight Categories": "Identity",
+    "Asset Type": "iam.googleapis.com/ServiceAccount",
+    "Service Category": "Identity",
+    "Asset Region": "global",
+    "First Seen": "2026-07-16",
+    "Last Seen": "2026-11-30",
+    "Days Open": 137,
+    "Remediation": "First, reduce the blast radius by scoping down the administrative privileges, then rotate the stale service account keys and delete the old ones.",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-30"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

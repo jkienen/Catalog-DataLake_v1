@@ -1,0 +1,67 @@
+id: GOLD_HealthMobiles-AssetsAndroid
+layer: gold
+project: Mobiles Health Check Report
+sources_silver:
+- SILVER_HealthMobiles-AssetsAndroid
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Devices with compromised integrity
+  calculation: count of distinct Host Id with Attention in at least one of the items Bootloader unlocked (Android), Verified boot state (Android), Device integrity (Android) or Key store trusted (Android).
+  filters: null
+  reason: a device with an unlocked bootloader, unverified boot, failed system integrity or an untrusted key store is rooted or tampered with, and on it Android's own protections no longer apply - apps can read other apps' data and the Falcon agent can be bypassed. It is the most severe indicator for the fleet, because the device keeps accessing company email and systems without the security guarantees actually being in place.
+  view: numeric count by reference month, broken down in a list with Host Name, User Email, Device Model, OS Version and the four integrity items. This distinguishes a device with a single failed signal, which may be a false positive caused by an update, from a device that fails all of them, typical of root.
+
+- title: Devices with a sensor that is not reporting
+  calculation: count of distinct Host Id with Attention in at least one of the sensor items (Allow upload of APK files, Connected Bluetooth devices, Connected Wi-Fi networks, Currently installed apps, Filename visibility, Monitor network using VPN, Network contain during MITM attacks, Block malicious network connections and Remote attestation).
+  filters: null
+  reason: when the sensor signals fail or become unknown, the device appears in the inventory but Falcon is not actually collecting or protecting - no network inspection, no visibility of installed apps and no containment against traffic interception. It is a false sense of coverage, and every device in this condition needs the app reinstalled or its permissions reviewed.
+  view: numeric count by reference month, broken down in a list with Host Name, User Email, Agent Version, Last Seen and Sensor Score. This separates the device that stopped reporting days ago, possibly uninstalled, from the one that reports but has the app's permissions revoked.
+
+- title: Devices without a screen lock
+  calculation: count of distinct Host Id with Attention in the item Lock screen set (Android).
+  filters: null
+  reason: a corporate phone without a password, pattern or biometrics hands over email, messages, authenticated apps and second-factor codes to anyone who finds or steals it. It is the most common posture failure and the cheapest to fix, and the number shows how much of the fleet depends solely on the luck of the device not being lost.
+  view: numeric count by reference month, broken down in a list with Host Name, User Email, Device Model and Last Seen. This allows communication to be directed to the responsible users and the month-over-month reduction to be tracked.
+
+- title: Devices with app installation from outside the store
+  calculation: count of distinct Host Id with Attention in the item App side loading (Android).
+  filters: null
+  reason: apps installed outside the Play Store do not go through the store's verification and are the main malware vector on Android, including banking trojans and spyware. Every device with this permission enabled is an open door for unverified code alongside company data, and the indicator shows where the installation policy needs to be hardened.
+  view: numeric count by reference month, broken down in a list with Host Name, User Email, Device Model and OS Version. This distinguishes a one-off allowance, which may have a business justification, from a practice spread across the fleet.
+
+- title: Devices with developer options enabled
+  calculation: count of distinct Host Id with Attention in the item Developer options enabled (Android).
+  filters: null
+  reason: developer options allow USB debugging, installing apps without going through the store and extracting data from the device, features that have no legitimate use for most corporate users. A device with these options enabled is easier to compromise for anyone with physical access to it and usually indicates non-standard use.
+  view: numeric count by reference month, broken down in a list with Host Name, User Email and Device Model. This identifies whether the occurrences are concentrated in a technical team, where they may be expected, or among regular users.
+
+- title: Average posture score of Android devices
+  calculation: average of Overall Score.
+  filters: devices with Overall Score different from "-" (those without an assessment are left out of the average).
+  reason: the Zero Trust Assessment overall score sums up the fleet's system and sensor posture in a single number, and serves as a baseline to show whether the fleet is improving or getting worse from month to month. A drop in the average indicates that a new failure has spread, even before it shows up in a specific indicator.
+  view: numeric average by reference month, accompanied by the average of OS Score and Sensor Score and broken down in a list with Host Name, User Email and Overall Score sorted from lowest to highest score. This shows whether the drop comes from the operating system or from the sensor and which devices pull the average down.
+
+- title: Devices without a Zero Trust assessment
+  calculation: count of distinct Host Id with Overall Score equal to "-".
+  filters: null
+  reason: a device without a posture assessment is a blind spot - it is impossible to say whether it is compliant, and all the other indicators in this report stop seeing it. It usually indicates a newly enrolled device, one without recent communication or one with the app removed, and each case needs to be clarified for the report's coverage to be real.
+  view: numeric count by reference month, broken down in a list with Host Name, User Email, Agent Version and Last Seen. This separates the new device, which should be assessed in the next cycle, from the old device that stopped communicating.
+
+- title: Devices isolated from the network
+  calculation: count of distinct Host Id with Host State equal to Contained.
+  filters: null
+  reason: a contained device had its network communication blocked by Falcon, which only happens when a compromise is suspected. Each occurrence is an ongoing incident or an isolation forgotten after being resolved, and both cases require follow-up - the first for the investigation, the second to return the device to the user.
+  view: numeric count by reference month, broken down in a list with Host Name, User Email, Device Model and Last Seen. This checks, for each device, whether the isolation is still justified.
+
+- title: Monitored Android devices
+  calculation: count of distinct Host Id.
+  filters: null
+  reason: it is the size of the Android fleet protected by Falcon for Mobile and the base for all percentages in this report. Tracking the number from month to month shows whether new corporate devices are being enrolled and whether devices are leaving protection without being formally decommissioned.
+  view: numeric count by reference month, broken down by OS Version, Device Model and Agent Version. This shows the fleet's composition and how much of it runs older system and app versions.
+last_reviewed: '2026-11-26'

@@ -1,0 +1,67 @@
+id: GOLD_ProtectedServers-Inventory
+layer: gold
+project: Protected Servers
+sources_silver:
+- SILVER_ProtectedServers-Inventory
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Falcon (EDR) coverage on servers
+  calculation: proportion of servers with Falcon equal to OK over the total number of servers.
+  filters: only servers with Host State equal to Ligada and with Falcon different from APPLIANCE.
+  reason: a server without EDR is a server where an attack is neither detected nor contained - there is no malware blocking, no network isolation and no process trail for the investigation. Coverage measures how much of the powered-on fleet is actually under active protection and should approach 100%; every point below that is a server that can be silently compromised.
+  view: percentage by reference month and by Department, broken down in a list with Host VM, Host Name, Department, Host System, Falcon and Source. The status alongside separates the server with no sensor from the one whose sensor has a pending issue.
+
+- title: Tenable (vulnerabilities) coverage on servers
+  calculation: proportion of servers with Tenable equal to OK over the total number of servers.
+  filters: only servers with Host State equal to Ligada and with Tenable different from APPLIANCE.
+  reason: without an agent or an authenticated scan, the server's vulnerabilities do not enter vulnerability management and receive no remediation deadline. Coverage measures how much of the fleet is actually being assessed, and it is the premise for the vulnerability indicators to represent the entire environment and not just the visible part.
+  view: percentage by reference month and by Department, broken down in a list with Host VM, Host Name, Department, Host System, Tenable and Source.
+
+- title: SIEM coverage on servers
+  calculation: proportion of servers with SIEM equal to OK over the total number of servers.
+  filters: only servers with Host State equal to Ligada and with SIEM different from APPLIANCE.
+  reason: without the SIEM agent, the server's logs do not reach the SIEM, and an incident on it has no trail for detection and investigation. Coverage measures how much of the powered-on fleet is being monitored and supports pressing the owners to install it.
+  view: percentage by reference month and by Department, broken down in a list with Host VM, Host Name, Department, Host System, SIEM and Source.
+
+- title: Servers with full coverage
+  calculation: proportion of servers with Falcon, Tenable and SIEM all equal to OK over the total number of servers.
+  filters: only servers with Host State equal to Ligada and with none of the three columns (Falcon, Tenable and SIEM) equal to APPLIANCE.
+  reason: it is the summary number for fleet protection - what is actually protected in all three layers at once (detection and response, vulnerability management and log monitoring). High coverage in each tool can hide different servers missing from each one; this indicator only counts the server that has no gap at all.
+  view: percentage by reference month and by Department, broken down in a list with Host VM, Department, Falcon, Tenable and SIEM, showing which layer is missing on each server.
+
+- title: Servers without any security tool
+  calculation: count of distinct Host VM or Host Name with Falcon, Tenable and SIEM all equal to PENDENTE.
+  filters: only servers with Host State equal to Ligada and with none of the three columns (Falcon, Tenable and SIEM) equal to APPLIANCE.
+  reason: it is the total blind spot - a powered-on server with no EDR, no vulnerability assessment and no logs in the SIEM, which can be compromised and used as an attack base without leaving a trace. The expected value is zero, and every server listed calls for immediate action with its owner.
+  view: numeric count by reference month, broken down in a list with Host VM, Host Name, Department, Host System, Host Owner and Host Type.
+
+- title: Servers outside VMware
+  calculation: count of rows by Source, considering the rows with Source different from VMWARE.
+  filters: null
+  reason: these are servers that the security tools see but the official inventory does not have - with no department, no owner and outside any lifecycle control. The number measures the failure of the registry, and the breakdown by Source shows which platform reveals each case, pointing to where to start the investigation (a server seen only by Identity Protection, for example, has no agent installed).
+  view: numeric count by reference month and by Source, broken down in a list with Host Name, Host System, IP Address, Host State, Host Type and Source.
+
+- title: PAM coverage on servers
+  calculation: proportion of servers with PAM equal to OK over the total number of servers.
+  filters: only rows with Source equal to VMWARE (PAM is only cross-referenced with VMware machines), with Host State equal to Ligada and with PAM different from APPLIANCE.
+  reason: a server outside the password vault has administrative credentials with no access control, no session recording and no rotation, and that is exactly the credential an attacker looks for to move through the environment. Coverage measures how much of the privileged access to servers goes through the PAM.
+  view: percentage by reference month and by Department, broken down in a list with Host VM, Department, Host System and PAM.
+
+- title: Tool pending issues by reason
+  calculation: count of servers by platform (Falcon, Tenable and SIEM) and by status with a reason - PENDENTE (EOL), PENDENTE (POLICY), PENDENTE (GROUPS), PARCIAL (RFM), PARCIAL (POLICY), PARCIAL (SCAN) and PARCIAL (OUTDATED).
+  filters: only servers with Host State equal to Ligada.
+  reason: the server has the tool, but it is not working as it should, and each reason calls for a different action - updating the sensor, applying the prevention policy, adding the agent to the weekly scan group, investigating reduced functionality mode. The breakdown turns the pending issues into a work plan per team, and it is the part of coverage that is solved without installing anything.
+  view: numeric count by reference month, by platform and by reason, broken down in a list with Host VM, Department, Host System and the status of each platform.
+
+- title: VMs sem VMware Tools
+  calculation: count of distinct Host VM with VMware Tools equal to PENDENTE.
+  filters: only servers with Host State equal to Ligada.
+  reason: without VMware Tools, the VM loses its integration with VMware - the hostname and IP are no longer reported, shutdown and backup become less reliable and the very cross-referencing of this inventory with the security tools is impaired, because it depends on this data. Each VM listed is a simple fix that improves the quality of the entire inventory.
+  view: numeric count by reference month and by Department, broken down in a list with Host VM, Department, Host System and Host Owner.
+last_reviewed: '2026-11-23'

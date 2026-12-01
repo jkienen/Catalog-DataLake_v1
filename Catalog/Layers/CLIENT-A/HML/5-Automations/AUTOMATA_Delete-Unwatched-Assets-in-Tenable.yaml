@@ -1,0 +1,19 @@
+id: AUTOMATA_Delete-Unwatched-Assets-in-Tenable
+layer: automation
+project: Vulnerability Management
+description: |-
+  Removal of Unmatched Assets — Tenable:
+
+  Remove from Tenable the assets that have no match in the VMware inventory and have not been seen for more than ten days.
+sources_silver: []
+sources_audit:
+- AUDIT_GVulnerabilities-UnwatchedAssets
+target: Tenable
+frequency: Monthly
+execution_schedule: On the 10th of the month at 06:00 AM
+filters: |-
+  Retrieve only assets whose Last Seen column is older than 10 days.
+pipeline: |-
+  The SOAR tool will be responsible for retrieving the processed data from the audit stored in the Silver layer, applying the necessary filters, and automatically removing the assets on the platform.
+source_repo: "?"
+last_reviewed: '2026-08-07'

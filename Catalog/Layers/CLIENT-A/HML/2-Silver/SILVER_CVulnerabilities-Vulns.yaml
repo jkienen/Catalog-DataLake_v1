@@ -1,0 +1,68 @@
+id: SILVER_CVulnerabilities-Vulns
+layer: silver
+project: Vulnerability Management (Containers)
+sources_raw:
+- RAW_Crowdstrike-ContainerVulns
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 02:00 AM and on the 1st of the month at 02:00 AM
+filters: NA
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  One row per CVE found in the images, sorted from the CVE that affects the most images to the one that affects the fewest.
+
+  Exploit Maturity:
+
+  Exploit maturity based on the platform's exploit status: 0 is Unproven, 30 is Available, 60 is Easily Accessible and 90 is Actively Used; "-" when not reported.
+
+  Exploit Available:
+
+  True when the exploit maturity is Available or higher.
+
+  On CISA KEV / Remediation Available / AI Related:
+
+  True or false according to the platform's flag; a missing flag counts as false.
+
+  CVE Published:
+
+  CVE publication date. Converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty.
+
+  Vuln Resume:
+
+  The vulnerability description on a single line, with line breaks and repeated spaces removed.
+structure_notes: |-
+  The data sources will be organized into the columns Severity, Vuln CVEs, CVSS Score, CPS Rating, Exploit Maturity, Exploit Available, On CISA KEV, Remediation Available, Images Impacted, Containers Impacted, Packages Impacted, AI Related, CVE Published, Vuln Resume, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/CVulnerabilities/YYYY-MM-DD/Vulns.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Severity": "Medium",
+    "Vuln CVEs": "CVE-2025-60876",
+    "CVSS Score": 6.5,
+    "CPS Rating": "Medium",
+    "Exploit Maturity": "Available",
+    "Exploit Available": true,
+    "On CISA KEV": false,
+    "Remediation Available": true,
+    "Images Impacted": 3832,
+    "Containers Impacted": 612,
+    "Packages Impacted": 13,
+    "AI Related": false,
+    "CVE Published": "2025-11-10",
+    "Vuln Resume": "BusyBox wget thru 1.3.7 accepted raw CR (0x0D)/LF (0x0A) and other C0 control bytes in the HTTP request-target (path/query), allowing the request line to be split and attacker-controlled headers to be injected. To preserve the HTTP/1.1 request-line shape METHOD SP request-target SP HTTP/1.1, a raw space (0x20) in the request-target must also be rejected (clients should use %20).",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-30"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__CVulnerabilities"
+last_reviewed: '2026-11-30'

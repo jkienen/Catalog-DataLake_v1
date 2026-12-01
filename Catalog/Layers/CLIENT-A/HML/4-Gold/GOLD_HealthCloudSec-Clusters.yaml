@@ -1,0 +1,55 @@
+id: GOLD_HealthCloudSec-Clusters
+layer: gold
+project: CloudSec Health Check Report
+sources_silver:
+- SILVER_HealthCloudSec-Clusters
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Kubernetes clusters without a sensor on the nodes
+  calculation: count of distinct Cluster Id with Attention in the Node Sensor item.
+  filters: null
+  reason: a cluster without the Falcon sensor on its nodes has all its containers invisible to runtime protection - there is no behavior or drift detection, nor visibility into what runs inside it, even with the Admission Controller installed. Each cluster in this condition is an entire area of the environment where a container attack would go through without an alert.
+  view: numeric count per reference month, detailed in a list with Cluster Name, Provider, Cloud Service, Region and Unidentified Containers. This sizes the blind spot of each cluster.
+
+- title: Unidentified containers in the clusters
+  calculation: sum of Unidentified Containers.
+  filters: null
+  reason: it measures in quantity what is running in the clusters without Falcon knowing which image it came from or whether that image was assessed. Unlike the cluster count, this number shows the real size of the exposure and makes it possible to track whether sensor installation is actually reducing the volume of workloads without visibility.
+  view: numeric sum per reference month, broken down by Cluster Name with Unidentified Containers and Containers. This identifies which cluster concentrates the invisible volume.
+
+- title: Average sensor coverage in Kubernetes clusters
+  calculation: mean of Sensor Coverage (%).
+  filters: clusters with Sensor Coverage (%) different from "-" (clusters with no containers seen are left out of the average).
+  reason: in clusters where the sensor is present, it indicates how many of the containers are actually seen by it. Coverage below 100 percent points to nodes without a sensor or containers escaping telemetry, and a drop in this value between months shows that the fleet grew faster than sensor installation.
+  view: average percentage per reference month, detailed in a list with Cluster Name, Containers, Containers With Sensor and Sensor Coverage (%). This separates the nearly complete cluster from the cluster with a relevant gap.
+
+- title: Kubernetes clusters without blocking at admission
+  calculation: count of distinct Cluster Id with Admission Enforcement different from Block.
+  filters: null
+  reason: the Admission Controller can block the deployment of insecure workloads - privileged containers, sensitive host mounts, unassessed images - or only alert. A cluster that only alerts, or that has the policy turned off, accepts any workload and depends on someone acting on the alert after the risk is already running.
+  view: numeric count per reference month, detailed in a list with Cluster Name, Admission Enforcement, Image Assessment and Unassessed Images. This shows each cluster's protection mode and what it is missing in order to block.
+
+- title: Kubernetes clusters with image assessment turned off
+  calculation: count of distinct Cluster Id with Image Assessment equal to Disabled.
+  filters: null
+  reason: with image assessment turned off at admission, never-analyzed images can be deployed without checking for vulnerabilities, secrets or insecure configuration. Combined with the handling of unassessed images, it shows whether the cluster blindly accepts whatever arrives from the registries.
+  view: numeric count per reference month, detailed in a list with Cluster Name, Image Assessment and Unassessed Images. This distinguishes the cluster that alerts on unassessed images from the one that lets them through without warning.
+
+- title: Clusters Kubernetes sem Admission Controller
+  calculation: count of distinct Cluster Id with Attention in the Admission Controller item.
+  filters: null
+  reason: without the Kubernetes Admission Controller, Falcon neither sees nor controls what is deployed in the cluster - no admission policy applies and Kubernetes misconfigurations are no longer assessed. It is the minimum condition for the cluster to be included in the rest of this report.
+  view: numeric count per reference month, detailed in a list with Cluster Name, Provider, Cloud Service and Last Seen. This identifies the cluster that needs the installation.
+
+- title: Monitored Kubernetes clusters by provider and version
+  calculation: count of distinct Cluster Id grouped by Provider and Kubernetes Version.
+  filters: null
+  reason: it is the report's Kubernetes coverage baseline and shows the spread of versions in the environment. Old Kubernetes versions stop receiving security fixes, and tracking the distribution across months reveals whether clusters are being upgraded or aging.
+  view: numeric count by Provider and Kubernetes Version per reference month, detailed in a list with Cluster Name, Cloud Service, Cluster Status and Management Status. This identifies each cluster on the oldest versions.
+last_reviewed: '2026-11-30'

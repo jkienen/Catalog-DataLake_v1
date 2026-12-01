@@ -1,0 +1,49 @@
+id: GOLD_CVulnerabilities-RunningImages
+layer: gold
+project: Vulnerability Management (Containers)
+sources_silver:
+- SILVER_CVulnerabilities-RunningImages
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Running images without assessment
+  calculation: count of distinct Image Digest values with Attention in the Image Assessed item.
+  filters: null
+  reason: an image that runs without having been assessed has unknown vulnerabilities, secrets and insecure configurations - Falcon protects the running container, but nobody knows what it carries. It is the main blind spot of container vulnerability management, and all the other indicators in this report apply only to the assessed part.
+  view: numeric count by reference month, detailed in a list with Registry, Repository, Tag, Cluster Name, Containers and the Registry Connected item. This separates the image that comes from an unconnected registry from the one that comes from a connected registry and has not been assessed yet.
+
+- title: Running images from unconnected registries
+  calculation: count of distinct Image Digest values with Attention in the Registry Connected item.
+  filters: images with the Registry Connected item other than "-".
+  reason: Falcon only assesses the images from the registries connected to it, so each image that runs from a disconnected registry remains permanently outside the assessment. Connecting the registry resolves all the images that come from it at once, which is why this number points to the widest-reaching action for coverage.
+  view: numeric count by Registry by reference month, detailed in a list with Repository, Tag, Cluster Name and Containers. This identifies the registries to connect, starting with the one that concentrates the most images.
+
+- title: Containers running unassessed images
+  calculation: sum of Containers with Attention in the Image Assessed item.
+  filters: images with Containers other than "-".
+  reason: measures the real size of the exposure - an unassessed image running in hundreds of containers weighs more than dozens of images with one container each. Tracking the sum across months shows whether coverage is advancing where there is actually workload running.
+  view: numeric sum by reference month, broken down by Registry and Repository with Containers and Running Containers. This prioritizes the assessment of the images with the most containers.
+
+- title: Running images with vulnerabilities
+  calculation: count of distinct Image Digest values with Vulnerabilities greater than zero.
+  filters: images with Vulnerabilities other than "-".
+  reason: links the vulnerability to what is actually in production - a vulnerable image sitting in the registry is a future risk, the one that is running is a present risk. It is the list that should guide the rebuilding of images ahead of the others.
+  view: numeric count by reference month, detailed in a list with Registry, Repository, Tag, Cluster Name, Vulnerabilities and Containers. This identifies each running vulnerable image and where it runs.
+
+- title: Running images with detections
+  calculation: count of distinct Image Digest values with Detections greater than zero.
+  filters: images with Detections other than "-".
+  reason: an image detection points to an embedded secret, malware or a dangerous configuration in the image's own content. With the image running, the problem is already active in the environment, and each occurrence calls for a fix in the image build and a review of what it exposed.
+  view: numeric count by reference month, detailed in a list with Registry, Repository, Tag, Cluster Name and Detections. This identifies each image to fix.
+
+- title: Running images by registry
+  calculation: count of distinct Image Digest values grouped by Registry.
+  filters: null
+  reason: shows where the images running in the environment come from - internal, public or third-party registries. A large share of public images means depending on third parties for fixes, and a new registry that appears between months is a source to connect and assess.
+  view: numeric count by Registry by reference month, detailed with the Image Assessed and Registry Connected items. This compares the coverage of each source.
+last_reviewed: '2026-11-30'

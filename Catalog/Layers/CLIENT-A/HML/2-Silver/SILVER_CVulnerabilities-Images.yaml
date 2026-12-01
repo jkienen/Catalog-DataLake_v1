@@ -1,0 +1,54 @@
+id: SILVER_CVulnerabilities-Images
+layer: silver
+project: Vulnerability Management (Containers)
+sources_raw:
+- RAW_Crowdstrike-AssessedImages
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 02:00 AM and on the 1st of the month at 02:00 AM
+filters: NA
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  One row per image assessed in the connected registries, sorted from the image with the most vulnerabilities to the one with the fewest.
+
+  First Seen / Last Seen:
+
+  Converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty.
+structure_notes: |-
+  The data sources will be organized into the columns Registry, Repository, Tag, Image Id, Image Digest, Base OS, Architecture, First Seen, Last Seen, Containers, Packages, Vulnerable Layers, Highest Vulnerability Severity, Vulnerabilities, Highest Detection Severity, Detections, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/CVulnerabilities/YYYY-MM-DD/Images.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Registry": "https://registry.example.com",
+    "Repository": "team/example-app",
+    "Tag": "latest",
+    "Image Id": "6666ffff7777aaaa8888bbbb9999cccc0000dddd1111eeee2222ffff3333aaaa",
+    "Image Digest": "7777aaaa8888bbbb9999cccc0000dddd1111eeee2222ffff3333aaaa4444bbbb",
+    "Base OS": "Amazon Linux 2023",
+    "Architecture": "amd64",
+    "First Seen": "2025-09-26",
+    "Last Seen": "2026-11-29",
+    "Containers": 0,
+    "Packages": 758,
+    "Vulnerable Layers": 12,
+    "Highest Vulnerability Severity": "Critical",
+    "Vulnerabilities": 3884,
+    "Highest Detection Severity": "Critical",
+    "Detections": 14,
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-30"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__CVulnerabilities"
+last_reviewed: '2026-11-30'

@@ -1,0 +1,49 @@
+id: GOLD_CVulnerabilities-Images
+layer: gold
+project: Vulnerability Management (Containers)
+sources_silver:
+- SILVER_CVulnerabilities-Images
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Assessed images by highest vulnerability severity
+  calculation: count of distinct Image Id values grouped by Highest Vulnerability Severity.
+  filters: null
+  reason: summarizes the state of the images in the registries by the worst vulnerability of each one. An image with at least one critical vulnerability is the first to rebuild, and the evolution of the critical band across months shows whether the images are being updated or aging.
+  view: numeric count by Highest Vulnerability Severity by reference month, detailed in a list with Registry, Repository, Tag, Base OS and Vulnerabilities. This identifies each image in the most severe band.
+
+- title: Images with a critical or high detection
+  calculation: count of distinct Image Id values with Highest Detection Severity equal to Critical or High.
+  filters: null
+  reason: image detections point to embedded secrets, malware and dangerous build instructions. A severe detection in an image is a problem that replicates in every container created from it, and it must be fixed at the source before the next deployment.
+  view: numeric count by reference month, detailed in a list with Registry, Repository, Tag, Highest Detection Severity, Detections and Containers. This distinguishes the image in use from the one that is only stored in the registry.
+
+- title: Assessed images by base system
+  calculation: count of distinct Image Id values grouped by Base OS.
+  filters: null
+  reason: the base system concentrates most of the vulnerabilities an image inherits, and an unsupported version stops receiving fixes. The distribution shows which bases to standardize and which old versions still feed the environment.
+  view: numeric count by Base OS by reference month, detailed with the sum of Vulnerabilities. This identifies the base that brings the most vulnerabilities.
+
+- title: Most vulnerable images
+  calculation: the 10 images with the highest Vulnerabilities.
+  filters: images with Vulnerabilities other than "-".
+  reason: a few images usually concentrate most of the environment's vulnerabilities, and rebuilding them on an updated base reduces the total disproportionately. It is the highest-return list for the team that maintains the images.
+  view: list by reference month with Registry, Repository, Tag, Base OS, Vulnerabilities, Highest Vulnerability Severity, Vulnerable Layers and Containers. This also shows whether the image is in use.
+
+- title: Imagens avaliadas sem containers
+  calculation: count of distinct Image Id values with Containers equal to zero.
+  filters: images with Containers other than "-".
+  reason: images stored in the registries that do not run in any container are still assessed and keep adding vulnerabilities to the report, and they can be deployed again at any time. Removing the obsolete images cleans up the report and eliminates the risk of a vulnerable version returning to production.
+  view: numeric count by reference month, detailed in a list with Registry, Repository, Tag, Last Seen and Vulnerabilities. This identifies the candidates for removal from the registry.
+
+- title: Assessed images by registry
+  calculation: count of distinct Image Id values grouped by Registry.
+  filters: null
+  reason: shows how much of each connected registry is being assessed and where the images are concentrated. A registry that disappears or drops sharply between months indicates a connector with a problem, not an improvement in the environment.
+  view: numeric count by Registry by reference month, detailed with the sum of Vulnerabilities and the count by Highest Vulnerability Severity. This compares the state of each registry.
+last_reviewed: '2026-11-30'

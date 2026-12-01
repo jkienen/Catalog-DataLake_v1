@@ -1,0 +1,61 @@
+id: GOLD_ProtectedDesktops-Inventory
+layer: gold
+project: Protected Desktops
+sources_silver:
+- SILVER_ProtectedDesktops-Inventory
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Falcon (EDR) coverage on desktops
+  calculation: proportion of desktops with Falcon Installed True over the total number of desktops.
+  filters: only desktops with Host State equal to Ligada.
+  reason: the desktop is the most common entry point for an attack - phishing, malicious download, removable device - and without EDR malicious code runs with no detection, no blocking and no way to contain the machine. Coverage measures how much of the fleet in use is under active protection and should approach 100%; every point below that is a workstation that can be silently compromised.
+  view: percentage by reference month, broken down in a list with Host Name, Users, OU, Host System and Last Activity. The user alongside indicates whom to ask for the installation.
+
+- title: Desktops with Falcon installed that are not reporting
+  calculation: count of distinct Host Name with Falcon Installed True and Falcon Online False.
+  filters: only desktops with Host State equal to Ligada.
+  reason: the machine is in use, but the sensor has not talked to Falcon for more than 3 days - it was stopped, it is failing or the machine cannot reach the cloud. In this state the protection exists only on paper, and the desktop does not appear as unprotected in any other indicator. Each case calls for checking the sensor on the machine.
+  view: numeric count by reference month, broken down in a list with Host Name, Users, Falcon Version, Last Activity and IP Address.
+
+- title: Netskope coverage on desktops
+  calculation: proportion of desktops with Netskope Installed True over the total number of desktops.
+  filters: only desktops with Host State equal to Ligada.
+  reason: without the Netskope client, browsing and application access leave the machine with no inspection, no acceptable use policies and no protection against malicious sites and data leakage. Coverage measures how much of the fleet in use has the client installed, the basis for the modules to be enabled.
+  view: percentage by reference month, broken down in a list with Host Name, Users, OU and Host System.
+
+- title: Netskope Web Filter coverage on desktops
+  calculation: proportion of desktops with Netskope Web Filter True over the total number of desktops.
+  filters: only desktops with Host State equal to Ligada.
+  reason: it is the browsing protection that is actually active, not just installed - the filter that blocks malicious sites and prohibited categories and inspects web traffic. A client installed with Web Filter disabled does not protect browsing, and this indicator separates one situation from the other.
+  view: percentage by reference month, broken down in a list with Host Name, Users, Netskope Installed and Netskope Version.
+
+- title: Netskope Private Access coverage on desktops
+  calculation: proportion of desktops with Netskope Private Access True over the total number of desktops.
+  filters: only desktops with Host State equal to Ligada.
+  reason: without Private Access active, access to internal applications does not go through Netskope's access control, and the user is left depending on other, less controlled remote access paths. Coverage measures how much of the fleet already accesses internal resources through the controlled access model.
+  view: percentage by reference month, broken down in a list with Host Name, Users, Netskope Installed and Netskope Version.
+
+- title: Desktops with Netskope installed and no active module
+  calculation: count of distinct Host Name with Netskope Installed True, Netskope Web Filter False and Netskope Private Access False.
+  filters: only desktops with Host State equal to Ligada.
+  reason: the client is on the machine but protects nothing - it was disabled by the user or the administrator, or it was left without configuration. These desktops pass as covered in an installation count and in practice browse without inspection and access internal resources outside of control. Each case is a reactivation, with no need for a new installation.
+  view: numeric count by reference month, broken down in a list with Host Name, Users, Netskope Version and Last Activity.
+
+- title: Desktops sem Falcon e sem Netskope
+  calculation: count of distinct Host Name with Falcon Installed False and Netskope Installed False.
+  filters: only desktops with Host State equal to Ligada.
+  reason: it is the fleet's total blind spot - a workstation in use, in the domain, with no EDR and no browsing protection, where an attack is neither detected nor blocked at any layer. The expected value is zero, and every desktop listed calls for immediate action.
+  view: numeric count by reference month, broken down in a list with Host Name, Users, OU, Host System, Last Activity and IP Address.
+
+- title: Desktops with full protection
+  calculation: proportion of desktops with Falcon Online, Netskope Web Filter and Netskope Private Access all True over the total number of desktops.
+  filters: only desktops with Host State equal to Ligada.
+  reason: it is the summary number for desktop fleet protection - how many workstations in use are actually protected in all three layers at once (EDR reporting, browsing inspected and internal access controlled). High coverage in each tool can hide different machines missing from each one; this indicator only counts the desktop with no gap at all.
+  view: percentage by reference month, broken down in a list with Host Name, Users, Falcon Online, Netskope Web Filter and Netskope Private Access, showing which layer is missing on each desktop.
+last_reviewed: '2026-11-23'

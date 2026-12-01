@@ -1,0 +1,63 @@
+id: SILVER_HealthCloudSec-Nodes
+layer: silver
+project: CloudSec Health Check Report
+sources_raw:
+- RAW_Crowdstrike-K8SNodes
+- RAW_Crowdstrike-Assets
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 02:00 AM and on the 1st of the month at 02:00 AM
+filters: NA
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  One row per host that runs containers: Kubernetes cluster nodes and standalone Docker hosts (the latter with Cluster Name "-").
+
+  First Seen / Last Seen:
+
+  Converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty.
+
+  Sensor Type / Sensor Version:
+
+  The container inventory does not always link the host to its sensor: the host is looked up by name in the Falcon host inventory (excluding Kubernetes cluster entries). When found, Sensor Type is the sensor of the host's platform and Sensor Version is the sensor version as the console shows it; when not, they take the type and version of the first agent that the container inventory associates with the host, or "-".
+
+  Container Visibility:
+
+  True when the sensor has visibility into the host's containers.
+
+  Item: Falcon Sensor:
+
+  "Ok" when the host has the Falcon sensor - through the container inventory or the host inventory; "Attention" when neither finds it.
+structure_notes: |-
+  The data sources will be organized into the columns Node Name, Cluster Name, Cloud Name, OS, Container Runtime Version, Kubernetes Version, First Seen, Last Seen, Sensor Type, Sensor Version, Container Visibility, Item: Falcon Sensor, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/HealthCloudSec/YYYY-MM-DD/Nodes.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Node Name": "node01.example.internal",
+    "Cluster Name": "onprem-cluster-01",
+    "Cloud Name": "On-premises",
+    "OS": "Ubuntu 20.04",
+    "Container Runtime Version": "containerd://v1.6.18-1-gdbc99e5b1",
+    "Kubernetes Version": "v1.27.5+vmware.1",
+    "First Seen": "2025-10-03",
+    "Last Seen": "2026-11-29",
+    "Sensor Type": "Falcon sensor for linux",
+    "Sensor Version": "8.11.19508.0",
+    "Container Visibility": true,
+    "Item: Falcon Sensor": "Ok",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-30"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

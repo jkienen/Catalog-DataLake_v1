@@ -1,0 +1,25 @@
+id: GOLD_ProtectedServers-DisconnectedAgents
+layer: gold
+project: Protected Servers
+sources_silver: []
+sources_audit:
+- AUDIT_ProtectedServers-DisconnectedAgents
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: SIEM agents removed for lack of connection
+  calculation: count of distinct Name values grouped by Status.
+  filters: null
+  reason: each agent without connection for more than a week takes up a license and pollutes the SIEM coverage view - it appears as registered without sending any event. Separating the disconnected agents from those that never connected points to different causes - the first is a server that was shut down, decommissioned or has its agent stopped; the second is an installation that never finished and left the server unmonitored from the start.
+  view: numeric count per Status per reference month, detailed in a list with Name, IP, System, Last Keep Alive, Registered and Days Offline. This way each removed agent can be checked, and an active server that lost its agent can be identified.
+
+- title: Average days without connection of the removed agents
+  calculation: average of Days Offline.
+  filters: agents with Days Offline different from "-".
+  reason: with the weekly removal, the average should stay slightly above the 7-day cut-off. A much higher average shows agents that had been stopped for a long time before being removed - a sign that the routine stopped running or that the fleet piled up decommissioned servers never removed from SIEM.
+  view: numeric average per reference month, detailed by Status with the average Days Offline. This way the time offline of the disconnected agents is compared with that of the ones that never connected.
+last_reviewed: '2026-12-01'

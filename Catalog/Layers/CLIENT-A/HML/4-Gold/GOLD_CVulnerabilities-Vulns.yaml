@@ -1,0 +1,49 @@
+id: GOLD_CVulnerabilities-Vulns
+layer: gold
+project: Vulnerability Management (Containers)
+sources_silver:
+- SILVER_CVulnerabilities-Vulns
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: CVEs in container images by severity
+  calculation: count of distinct Vuln CVEs values grouped by Severity.
+  filters: null
+  reason: it is the volume of known vulnerabilities in the container images, split by severity. Tracking the critical and high band across months shows whether the rebuilding of images keeps up with the emergence of new CVEs.
+  view: numeric count by Severity by reference month, detailed in a list with Vuln CVEs, CPS Rating, Images Impacted and Containers Impacted. This identifies the widest-reaching CVE in each severity.
+
+- title: CVEs in images on the CISA actively exploited list
+  calculation: count of distinct Vuln CVEs values with On CISA KEV equal to True.
+  filters: null
+  reason: the CISA KEV catalog lists the vulnerabilities with confirmed exploitation in the real world - for them, the risk is no longer theoretical. They are the top remediation priority, regardless of the CVSS score, and each one present in an image in use must have a short deadline.
+  view: numeric count by reference month, detailed in a list with Vuln CVEs, Severity, Images Impacted, Containers Impacted, Remediation Available and Vuln Resume. This shows the reach and whether a fix already exists.
+
+- title: CVEs in images with active exploitation
+  calculation: count of distinct Vuln CVEs values with Exploit Maturity equal to Actively Used.
+  filters: null
+  reason: according to CrowdStrike intelligence, these CVEs are being used in attacks, even those that have not yet entered the CISA catalog. It is the most direct signal of urgency, and it complements the CISA list with what CrowdStrike observes before it.
+  view: numeric count by reference month, detailed in a list with Vuln CVEs, Severity, On CISA KEV, Images Impacted and Containers Impacted. This separates what is already on the CISA list from what is not yet.
+
+- title: Critical and high CVEs with a fix available
+  calculation: count of distinct Vuln CVEs values with Severity equal to Critical or High and Remediation Available equal to True.
+  filters: null
+  reason: these are the severe vulnerabilities that can already be eliminated with a package or base image update - the report's quickest win. A number that does not drop across months indicates that the images are not being rebuilt, not a lack of fixes.
+  view: numeric count by reference month, detailed in a list with Vuln CVEs, Severity, Images Impacted and Packages Impacted. This prioritizes the CVE that affects the most images.
+
+- title: CVEs that affect the most images
+  calculation: the 10 Vuln CVEs with the highest Images Impacted.
+  filters: CVEs with Images Impacted other than "-".
+  reason: a CVE present in thousands of images usually comes from a base image or a common library, and fixing it at the source resolves all occurrences. It is the list that guides the updating of the standardized bases.
+  view: list by reference month with Vuln CVEs, Severity, Exploit Maturity, Images Impacted, Containers Impacted and Remediation Available. This combines reach and urgency.
+
+- title: CVEs in images by CrowdStrike priority
+  calculation: count of distinct Vuln CVEs values grouped by CPS Rating.
+  filters: CVEs with CPS Rating other than "-".
+  reason: the CrowdStrike priority rating combines severity with observed exploitation and threat intelligence, and often diverges from the CVSS severity - a medium CVE may have critical priority. Comparing the two distributions shows how much a queue based on CVSS alone would get the remediation order wrong.
+  view: numeric count by CPS Rating by reference month, broken down by Severity. This shows where the CrowdStrike priority rises or falls relative to CVSS.
+last_reviewed: '2026-11-30'

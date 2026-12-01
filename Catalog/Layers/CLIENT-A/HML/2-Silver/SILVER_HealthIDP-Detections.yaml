@@ -1,0 +1,64 @@
+id: SILVER_HealthIDP-Detections
+layer: silver
+project: IDP Health Check Report
+sources_raw:
+- RAW_Crowdstrike-IDPDetections
+sources_silver: []
+generates_audits: NA
+execution_schedule: On the 1st of the month at 06:00 AM
+filters: NA
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  The previous month's detections are grouped by detection pattern (Pattern Id): the dataset has one row per pattern that occurred in the window, sorted from highest to lowest number of detections.
+
+  Detection / Tactic / Technique:
+
+  Display name, MITRE tactic and technique of the pattern's most recent detection; "-" when not provided.
+
+  Detections:
+
+  Number of detections of the pattern in the window.
+
+  Critical Severity / High Severity / Medium Severity / Low Severity:
+
+  Number of detections of the pattern at each severity. Informational severity detections are already excluded in the Raw layer.
+
+  Last Detection:
+
+  Creation date of the pattern's most recent detection, converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty.
+
+  Reference Month / Reference Year / Reference Date:
+
+  Month (MM), year (YYYY) and date (YYYY-MM-DD) of the execution, added as the last columns.
+structure_notes: |-
+  The data sources will be organized into the columns Pattern Id, Detection, Tactic, Technique, Detections, Critical Severity, High Severity, Medium Severity, Low Severity, Last Detection, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/HealthIDP/YYYY-MM-DD/Detections.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Pattern Id": 51164,
+    "Detection": "Suspicious web-based activity (ML)",
+    "Tactic": "Initial Access",
+    "Technique": "Valid Accounts",
+    "Detections": 265,
+    "Critical Severity": 0,
+    "High Severity": 2,
+    "Medium Severity": 13,
+    "Low Severity": 250,
+    "Last Detection": "2026-10-14",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-19"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthIDP"
+last_reviewed: '2026-11-19'

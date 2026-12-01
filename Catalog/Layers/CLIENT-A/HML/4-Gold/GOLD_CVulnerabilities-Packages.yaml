@@ -1,0 +1,37 @@
+id: GOLD_CVulnerabilities-Packages
+layer: gold
+project: Vulnerability Management (Containers)
+sources_silver:
+- SILVER_CVulnerabilities-Packages
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Vulnerable packages with a critical or high CVE
+  calculation: count of distinct Package values with at least one row with Severity equal to Critical or High.
+  filters: null
+  reason: the package is the unit of remediation - whoever maintains the image updates the package, not the CVE. This number translates the severe vulnerabilities into concrete work, and its evolution across months shows whether the updates are happening.
+  view: numeric count by reference month, detailed in a list with Package, Package Type, Vuln CVEs, Severity and Fix Resolution. This builds the list of updates.
+
+- title: Vulnerable packages with a fix available
+  calculation: count of distinct Package values with at least one row with Fix Resolution other than "-".
+  filters: null
+  reason: these are the packages that can be fixed today, just by upgrading to the indicated version. Separating the fixable ones from those that do not have a fix yet avoids demanding the impossible and shows the backlog that depends only on execution.
+  view: numeric count by reference month, detailed in a list with Package, Package Type, Fix Resolution and Images, and with the count of packages without any fix. This distinguishes what can already be done from what depends on the vendor.
+
+- title: Most widespread vulnerable packages
+  calculation: the 10 Package values with the highest Images, read once per package (the value repeats in each CVE of the package).
+  filters: packages with Images other than "-".
+  reason: a vulnerable package present in thousands of images usually comes from a base image or a common dependency. Updating it at the source fixes all the images at once, and it is the widest-reaching action the report can point to.
+  view: list by reference month with Package, Package Type, Images, the number of Vuln CVEs and the package's highest Severity. This combines reach and severity.
+
+- title: Vulnerable packages by type
+  calculation: count of distinct Package values grouped by Package Type.
+  filters: null
+  reason: the package type says who fixes it - an operating system package calls for updating the base image, a language library calls for the development team to update the dependency. The distribution directs each part of the backlog to the right team.
+  view: numeric count by Package Type by reference month, broken down by Severity. This shows where the most severe packages are.
+last_reviewed: '2026-11-30'

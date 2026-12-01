@@ -1,0 +1,76 @@
+id: SILVER_HealthCloudSec-Misconfigurations
+layer: silver
+project: CloudSec Health Check Report
+sources_raw:
+- RAW_Crowdstrike-CloudIOMsByRule
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 02:00 AM and on the 1st of the month at 02:00 AM
+filters: NA
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  One row per evaluated configuration rule, account and region, sorted from the rule with the most failing resources to the one with the fewest.
+
+  Cloud Provider:
+
+  Provider in readable text (GCP, AWS, Azure, OCI, Kubernetes).
+
+  Account Id / Region:
+
+  Account and region of the assessment; "-" for Kubernetes rules, which have neither account nor region.
+
+  Severity:
+
+  Rule severity with the first letter capitalized.
+
+  Failure Rate (%):
+
+  Failing resources over assessed resources, as a percentage with one decimal place; "-" when no resource was assessed.
+
+  Control / Control Type:
+
+  The first CIS control linked to the rule and its type; without a CIS control, the first control from any framework; "-" when the rule has no control.
+
+  Frameworks / Benchmarks:
+
+  The distinct frameworks and benchmarks of the controls linked to the rule, in the order they appear, separated by commas; "-" when there are none.
+
+  Item: Rule Compliance:
+
+  "Ok" when no resource fails the rule; "Attention" when at least one fails.
+structure_notes: |-
+  The data sources will be organized into the columns Cloud Provider, Account Id, Region, Rule Name, Rule Id, Severity, Misconfigurations, Assessed Assets, Failure Rate (%), Control, Control Type, Frameworks, Benchmarks, Item: Rule Compliance, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/HealthCloudSec/YYYY-MM-DD/Misconfigurations.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Cloud Provider": "GCP",
+    "Account Id": "projects/123456789012",
+    "Region": "australia-southeast2",
+    "Rule Name": "VPC subnet has private google access disabled",
+    "Rule Id": "aaaa1111-bbbb-2222-cccc-3333dddd4444",
+    "Severity": "Medium",
+    "Misconfigurations": 219,
+    "Assessed Assets": 225,
+    "Failure Rate (%)": 97.3,
+    "Control": "Establish and Maintain a Secure Network Architecture",
+    "Control Type": "Network Infrastructure Management",
+    "Frameworks": "CIS, CISA, HIPAA, HITRUST, MPA, NIST, PCI",
+    "Benchmarks": "CIS Controls v8, CISA, HIPAA, HITRUST v11.1.0, Motion Picture Association - Security Best Practices v5.2, NIST 800-53 REV 5, NIST CSF v1.1, NIST CSF v2.0, PCI DSS v3.2.1",
+    "Item: Rule Compliance": "Attention",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-30"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

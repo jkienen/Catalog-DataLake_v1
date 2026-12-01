@@ -1,0 +1,18 @@
+id: AUTOMATA_Delete-Disconnected-Agents-in-SIEM
+layer: automation
+project: Protected Servers
+description: |-
+  Removal of Agents without Connection — SIEM:
+
+  Remove from SIEM the agents that have been without connection for more than 7 days, both the disconnected ones and those that never connected.
+sources_silver: []
+sources_audit:
+- AUDIT_ProtectedServers-DisconnectedAgents
+target: SIEM
+frequency: Weekly
+execution_schedule: Sundays at 03:30 AM and on the 1st of the month at 03:30 AM
+filters: NA
+pipeline: |-
+  The SOAR tool will be responsible for retrieving the records from the Audit layer, applying the necessary filters, and automatically removing the agents in SIEM, sending the identifiers in batches of up to 500 per call.
+source_repo: "CYBER__ProtectedServers"
+last_reviewed: '2026-12-01'

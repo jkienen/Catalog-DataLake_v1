@@ -1,0 +1,65 @@
+id: SILVER_USBControl-FileWrites
+layer: silver
+project: USB Device Control
+sources_raw:
+- RAW_Crowdstrike-USBFileWrites
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 07:00 AM and on the 1st of the month at 07:00 AM
+filters: |-
+  The Silver layer keeps only the records that meet the following conditions:
+
+  - The same write event (same Egress Id) brought by runs with overlapping windows is kept only once, preserving the first saved record.
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  History:
+
+  The dataset is a continuous history: each weekly run adds the write events from the last 7 days to those already recorded in previous runs, without discarding old records, sorted from the most recent write event to the oldest.
+
+  Device Name:
+
+  Manufacturer and product of the destination device, separated by a space. When the event carries neither, it receives "-".
+
+  User Department, File Origin:
+
+  They receive "-" when the event does not carry the field. File Origin is only filled in when the file was downloaded from a site before being written to the device.
+structure_notes: |-
+  The data sources will be organized into the columns Date, Platform, Computer Name, User Name, User Department, File Name, File Extension, File Type, File Category, File Path, File Size (Bytes), File Hash, File Origin, Device Name, Device Vendor Id, Device Product Id, Device Serial Id, Device Combined Id, Storage Kind, Egress Id, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/USBControl/YYYY-MM-DD/FileWrites.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Date": "2026-11-25 12:54:40",
+    "Platform": "Win",
+    "Computer Name": "WKS-0103",
+    "User Name": "mary.major",
+    "User Department": "IT USER SUPPORT",
+    "File Name": "VPNClientInstaller.exe",
+    "File Extension": "exe",
+    "File Type": "Portable Executable",
+    "File Category": "Executable",
+    "File Path": "\\Device\\HarddiskVolume5\\Standard Install\\VPNClientInstaller.exe",
+    "File Size (Bytes)": "4511360",
+    "File Hash": "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b",
+    "File Origin": "teams.microsoft.com",
+    "Device Name": "Kingston DataTraveler 3.0",
+    "Device Vendor Id": "2385",
+    "Device Product Id": "5734",
+    "Device Serial Id": "A1B2C3D4E5F6A7B8C9D0E1F2",
+    "Device Combined Id": "2385_5734_A1B2C3D4E5F6A7B8C9D0E1F2",
+    "Storage Kind": "USB",
+    "Egress Id": "1a2b3c4d5e6f11f1a7b800090ffe0001",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-26"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__DeviceControl"
+last_reviewed: '2026-11-26'

@@ -1,0 +1,37 @@
+id: GOLD_HealthIDP-MisclassifiedUsers
+layer: gold
+project: IDP Health Check Report
+sources_silver: []
+sources_audit:
+- AUDIT_HealthIDP-MisclassifiedUsers
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Accounts with divergent classification
+  calculation: count of distinct Account values.
+  filters: null
+  reason: it is the queue for the reclassification automation in Identity Protection. After each run the number should return to zero, and when it grows from one cycle to the next it indicates new OUs or job titles that the rule does not cover yet, or accounts created outside the OU standard. Without this tracking, the classification silently diverges again and the policies by account type start applying to the wrong audience.
+  view: numeric count by reference month, detailed in a list with Display Name, Account, Department, OU, Title, Account Type and Expected Account Type. The OU and job title alongside show which rule defined the expected type.
+
+- title: Divergent accounts by classification transition
+  calculation: count of distinct Account values per pair of Account Type and Expected Account Type (current classification to expected).
+  filters: accounts with Account Type equal to "-" are included as a transition of their own, from unclassified to the expected one.
+  reason: each transition has a different impact. A human account that becomes programmatic stops receiving the MFA challenge and falls under the service account rules, while an unclassified account that becomes human only closes a gap. The breakdown shows where the reclassification actually changes the behavior of the policies and where it only completes the record.
+  view: numeric count by reference month and by transition, detailed in a list with Display Name, Account, Department, Account Type, Expected Account Type and Privileged.
+
+- title: Accounts with a confirmed classification that will be overwritten
+  calculation: count of distinct Account values with Account Type Confirmed true.
+  filters: null
+  reason: these are classifications that someone confirmed manually on the platform and that the OU rule will undo, because the OU always prevails. Each case is a human decision overridden by the automation, whether due to an account outside the correct OU or a legitimate exception that the rule does not know about. The number should be reviewed before the automation acts.
+  view: numeric count by reference month, detailed in a list with Display Name, Account, Department, OU, Account Type and Expected Account Type.
+
+- title: Privileged accounts with divergent classification
+  calculation: count of distinct Account values with Privileged true.
+  filters: null
+  reason: a privileged service account classified as human, or a privileged person classified as a service account, receives the wrong policy precisely where the impact of a compromise is greatest. These accounts should be reclassified first and are the ones that most justify checking the automation's result.
+  view: numeric count by reference month, detailed in a list with Display Name, Account, Privileged Roles, Account Type and Expected Account Type.
+last_reviewed: '2026-11-19'

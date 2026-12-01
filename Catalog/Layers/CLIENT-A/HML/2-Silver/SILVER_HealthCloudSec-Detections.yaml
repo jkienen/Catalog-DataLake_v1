@@ -1,0 +1,67 @@
+id: SILVER_HealthCloudSec-Detections
+layer: silver
+project: CloudSec Health Check Report
+sources_raw:
+- RAW_Crowdstrike-CWPPDetections
+- RAW_Crowdstrike-ContainerDetectionTypes
+sources_silver: []
+generates_audits: NA
+execution_schedule: On the 1st of the month at 10:00 AM
+filters: NA
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  The previous month's detections are grouped by detection name: one row per detection type that occurred in the window, sorted from highest to lowest count.
+
+  Detection:
+
+  Detection name split into words for readability (for example, "GCPCredsFoundInImage" becomes "GCP Creds Found In Image").
+
+  Detection Type:
+
+  Image Scan, Drift or Runtime, according to the detection type; an unknown type appears without the product prefix.
+
+  Severity:
+
+  Image detections arrive with informational severity: the severity comes from the container detection type catalog, by detection name; when there is no match in the catalog, the detection's own severity applies.
+
+  Detections / Prevented:
+
+  Number of detections of the type in the window and how many of them the sensor blocked; Prevented is "-" for types that do not carry the block flag, such as image detections.
+
+  Images / Containers:
+
+  Distinct images and containers affected; "-" when the type does not carry the field (image detections have no container; drifts have no image).
+
+  Last Detection:
+
+  Creation date of the most recent detection of the type. Converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty.
+structure_notes: |-
+  The data sources will be organized into the columns Detection, Detection Type, Severity, Detections, Prevented, Images, Containers, Last Detection, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/HealthCloudSec/YYYY-MM-DD/Detections.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Detection": "ADD Instruction In Dockerfile",
+    "Detection Type": "Image Scan",
+    "Severity": "Medium",
+    "Detections": 861,
+    "Prevented": "-",
+    "Images": 861,
+    "Containers": "-",
+    "Last Detection": "2026-10-31",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-30"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

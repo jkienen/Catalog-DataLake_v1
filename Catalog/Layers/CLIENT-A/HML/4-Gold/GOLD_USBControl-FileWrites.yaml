@@ -1,0 +1,68 @@
+id: GOLD_USBControl-FileWrites
+layer: gold
+project: USB Device Control
+sources_silver:
+- SILVER_USBControl-FileWrites
+- SILVER_USBControl-UsageManagement
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Number of files written to USB
+  calculation: count of distinct Egress Id, over the base of the most recent Reference Date (which already accumulates the entire history), grouped by week of Date.
+  filters: null
+  reason: each file written to a USB device is data that left the controlled environment and started circulating beyond the reach of network and cloud protections. The weekly total is the baseline for the removable media channel, and continuous growth indicates that flash drive use is becoming normalized as a transfer method, which calls for a review of the granted exceptions before it becomes the norm.
+  view: weekly series by week of Date, broken down in a list with Date, User Name, Computer Name, File Name, File Category and Device Name. This distinguishes a spike caused by a single user copying an entire folder from an increase spread across several people.
+
+- title: Volume of data written to USB (MB)
+  calculation: sum of File Size (Bytes) divided by 1048576, over the base of the most recent Reference Date, grouped by week of Date.
+  filters: null
+  reason: the number of files does not measure the size of what left, because a single compressed file can carry more data than hundreds of images. The volume in MB shows the real weight of the possible exfiltration through the channel, and a jump in volume without a jump in quantity is the typical sign of a database copy, a backup or a compressed package, the cases that most deserve investigation.
+  view: weekly series in MB by week of Date, broken down in a list with User Name, Computer Name, File Name, File Extension and File Size (Bytes), sorted from largest to smallest file. This immediately identifies which files concentrate the week's volume.
+
+- title: Documents written to USB
+  calculation: count of distinct Egress Id, over the base of the most recent Reference Date, grouped by week of Date.
+  filters: File Category igual a Document.
+  reason: documents (Word, spreadsheets, text, PDF) are the format in which business information circulates, so they are the category most directly linked to sensitive data leakage. Tracking how many documents leave via USB, and by whom, is what makes it possible to question whether that use is justified or whether the channel is being used to take company information outside.
+  view: weekly series by week of Date, broken down in a list with User Name, User Department, File Name, File Type, File Path and Device Name. This distinguishes a work document taken to a presentation from a systematic copy of an area's files.
+
+- title: Writes to devices without a registered exception
+  calculation: count of distinct Egress Id from SILVER_USBControl-FileWrites whose Device Combined Id does not appear in the Device Combined Id column of SILVER_USBControl-UsageManagement with the same Reference Date, grouped by week of Date.
+  filters: Device Combined Id absent from the exception list of SILVER_USBControl-UsageManagement.
+  reason: the policy blocks USB storage by default and allows only the devices with an exception, so a write to a device without an exception indicates that data left through a path the policy should close - an allowed class, a policy in monitoring mode or an exception registered only by vendor and product, which does not match on the combined identifier. It is the indicator that reveals the gap between the designed control and the applied control.
+  view: weekly series by week of Date, broken down in a list with Device Name, Device Combined Id, User Name, Computer Name and File Name. This separates the device covered by a broad exception (vendor and product) from the device that actually escapes the policy.
+
+- title: Users who wrote files to USB
+  calculation: count of distinct User Name, over the base of the most recent Reference Date, grouped by week of Date.
+  filters: null
+  reason: shows how many people actually depend on the flash drive to write files, regardless of how many exceptions exist. A small, stable number allows each case to be handled individually, while a growing number indicates that the exception has become a habit and that the review needs to be done by area, not by person.
+  view: weekly count by week of Date, broken down in a list with User Name, User Department, number of Egress Id and sum of File Size (Bytes). This distinguishes those who write occasionally from those who use the channel every week.
+
+- title: USB devices used for writing
+  calculation: count of distinct Device Combined Id, over the base of the most recent Reference Date, grouped by week of Date.
+  filters: null
+  reason: compares the universe of allowed devices with those that actually receive data. A few devices concentrating the writes make the control simpler to audit, and devices that appear writing with no prior history are the first to check, because they may be personal media brought into the environment.
+  view: weekly count by week of Date, broken down in a list with Device Name, Device Combined Id, number of Egress Id and User Name. This distinguishes a corporate flash drive shared by a team from a personal device used by a single person.
+
+- title: Machines with USB writes
+  calculation: count of distinct Computer Name, over the base of the most recent Reference Date, grouped by week of Date.
+  filters: null
+  reason: indicates on how many computers the removable media channel is actually open and in use. This number guides where to apply per-machine hardening, such as moving the computer to a group with a more restrictive policy, and shows whether the exposure is concentrated on specific workstations or spread across the fleet.
+  view: weekly count by week of Date, broken down in a list with Computer Name, User Name, number of Egress Id and Device Name. This distinguishes a workstation in an area that needs USB as part of a process from an isolated machine that writes sporadically.
+
+- title: Large files written to USB
+  calculation: count of distinct Egress Id, over the base of the most recent Reference Date, grouped by week of Date.
+  filters: File Size (Bytes) greater than or equal to 52428800 (50 MB).
+  reason: files above 50 MB fall outside the profile of everyday documents and images and are usually videos, disk images, exported databases or compressed packages - precisely the formats used to take a lot of data at once. Each occurrence deserves an individual look, because a single file of this size can carry more information than all of the week's ordinary activity.
+  view: weekly list by week of Date with Date, User Name, Computer Name, File Name, File Type, File Size (Bytes) and Device Name, sorted from largest to smallest file. This immediately shows what was copied, by whom and to which device.
+
+- title: Users with a high volume of USB writes
+  calculation: count of distinct User Name with 10 or more distinct Egress Id in the same week of Date, over the base of the most recent Reference Date.
+  filters: users with 10 or more writes in the same week of Date.
+  reason: most users write few files per week, so anyone who exceeds 10 writes falls outside the norm and may be moving entire folders or using the flash drive as a regular transfer method. The indicator points exactly to whom to approach first in a review, and a user who appears week after week is a candidate for a controlled sharing alternative.
+  view: weekly list by week of Date with User Name, User Department, number of Egress Id, sum of File Size (Bytes) and the File Category categories written. This distinguishes a high volume of harmless images from a high volume of documents.
+last_reviewed: '2026-11-26'

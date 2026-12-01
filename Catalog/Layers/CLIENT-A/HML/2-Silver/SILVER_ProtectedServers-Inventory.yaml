@@ -1,0 +1,127 @@
+id: SILVER_ProtectedServers-Inventory
+layer: silver
+project: Protected Servers
+sources_raw:
+- RAW_VMware-Assets
+- RAW_Crowdstrike-Assets
+- RAW_Tenable-Agents
+- RAW_Tenable-Assets
+- RAW_SIEM-Agents
+- RAW_SIEM-NetworkInterfaces
+- RAW_SIEM-DisconnectedAgents
+- RAW_PAM-Devices
+- RAW_Crowdstrike-IDPEndpoints
+sources_silver: []
+generates_audits:
+- AUDIT_ProtectedServers-DisconnectedAgents
+execution_schedule: Sundays at 03:00 AM and on the 1st of the month at 03:00 AM
+filters: |-
+  From VMware, all machines are included, except VM templates.
+  From Falcon, only the hosts that meet the project filter are included: seen in the last day and of server type, of domain controller type or belonging to the servers host group (the type and group criteria are alternatives to each other, so a workstation in the servers group is also included).
+  From Tenable, the agents connected in the last 5 days whose asset was found in the agent assets export are included, as well as the agentless assets covered by an authenticated network scan in the last 10 days that have at least one MAC address.
+  From SIEM, the active agents are included; null MAC addresses (00:00:00:00:00:00 and ee:ee:ee:ee:ee:ee) are discarded.
+  From PAM, only server-type devices are included.
+  From Identity Protection, only servers and domain controllers are included - the active ones and, among the inactive ones, those that still have the computer account enabled in AD.
+  Hosts from the platforms that are not in VMware and have no MAC address (or, in the case of Identity Protection, not even a host name) cannot be compared and are left out.
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity and Source:
+
+  One row per VMware machine, with Source equal to "VMWARE". Then, the hosts seen by Falcon, Tenable, SIEM or Identity Protection whose MAC addresses do not appear on any VMware machine become rows of their own: hosts from different platforms that share at least one MAC address form a single row, and the Identity Protection servers without a Falcon sensor (no MAC) are compared by the host's short name (the part before the first dot, in lowercase) with the VMware Host Name and Host VM and joined to each other by the same name. In these rows, Source lists the platforms that see the host, in the order FALCON, TENABLE, SIEM and IDENTITY, joined by commas.
+
+  Host ID / Host Tenant / Host VM / Host Owner:
+
+  Copied from the VMware machine (identifier, tenant, VM name and owner); the owner "system" becomes "-". In rows that do not come from VMware, "-".
+
+  Host Name / Host System:
+
+  In VMware rows, the VM's hostname and operating system. In the others, they come from the first platform that reports the value, in the order Falcon, Tenable, SIEM and Identity Protection.
+
+  MAC Address / IP Address:
+
+  In VMware rows, the VM's list of addresses, in lowercase and deduplicated. In the others, the union of the MAC addresses and IPs reported by all the platforms that see the host. "-" when there is no address. Falcon and Tenable share the MAC addresses of the same host before the cross-reference: a host seen by both platforms receives the MACs from both.
+
+  Appliance?:
+
+  Read from the VM's metadata: "APPLIANCE VENDOR" when the vendor appliance flag is true; otherwise "APPLIANCE" when the appliance flag is true; "NOT APPLIANCE" when it is false; "-" when it is not filled in. In rows that do not come from VMware, always "NOT APPLIANCE", since the host already has a security tool installed.
+
+  Department:
+
+  Precedence: the department declared in the VM's metadata, when it is in the registered list of departments; otherwise DATACENTER, when the tenant is empty or contains "SHARED", "PLATFORM" or "LAB"; otherwise CYBER, when the tenant contains "CYBER"; otherwise IT. In rows that do not come from VMware, "-".
+
+  Falcon:
+
+  Cross-referenced by MAC address with the Falcon hosts (the last matching host prevails): "OK"; "PENDENTE (EOL)" when the sensor is marked as end of life; "PENDENTE (POLICY)" when the prevention policy is not applied; "PARCIAL (RFM)" when the sensor is in reduced functionality mode; "PARCIAL (POLICY)" when the sensor update policy is not applied; "PARCIAL (OUTDATED)" when the sensor is outdated - in that order of precedence. "PENDENTE" when no host matches. The sensor is outdated when it is on a major version earlier than the newest one found, or 4 or more minor versions behind it.
+
+  Tenable:
+
+  Cross-referenced by MAC address with the Tenable agents and scan assets: "OK"; "PENDENTE (GROUPS)" when the agent is not in the weekly scan group for its platform (LINUX_WEEKLY for Linux and WINDOWS_WEEKLY for Windows); "PARCIAL (SCAN)" when the agent has never been scanned; "PARCIAL (OUTDATED)" when the agent is outdated, by the same version rule as Falcon - in that order. Agentless scan assets are always "OK". "PENDENTE" when nothing matches.
+
+  SIEM:
+
+  Cross-referenced by MAC address with the agents' interfaces: "OK", or "PARCIAL (OUTDATED)" when the agent is outdated by the same version rule; "PENDENTE" when nothing matches.
+
+  PAM:
+
+  Only for VMware rows: "OK" when there is a PAM device with a name equal to Host VM (case-insensitive) and with the Department among its tags; "PENDENTE" otherwise. In rows that do not come from VMware, "-".
+
+  VMware Tools:
+
+  "OK" when VMware Tools is installed on the VM and "PENDENTE" when it is not; "APPLIANCE" for physical hosts. In rows that do not come from VMware, "-".
+
+  Appliance validation (Falcon / Tenable / SIEM / PAM / VMware Tools):
+
+  After the cross-references, a vendor-managed appliance receives "APPLIANCE" on all platforms. A regular appliance keeps the statuses of the security platforms that already see it (any status other than "PENDENTE"): if any of the three (Falcon, Tenable, SIEM) sees it, only PAM and VMware Tools can become "APPLIANCE"; if none sees it, all the platforms still pending become "APPLIANCE".
+
+  Host State:
+
+  In VMware rows, "Ligada" when the VM is powered on and "Desligada" when it is powered off. In the others, "Ligada" when any platform has seen the host in the last 3 days - last sensor contact in Falcon, last agent connection or last scan asset contact in Tenable, last keep alive in SIEM and most recent activity in Identity Protection - and "Desligada" otherwise; "-" when no platform reports the date.
+
+  Host Type:
+
+  In VMware rows, "Virtual" for VMs and "Física" for physical hosts; any other VMware type (such as other platform types) becomes "-". In the others, it comes from the hardware reported by the Falcon sensor: "Virtual" when the manufacturer or the model contains VMware, QEMU, OpenStack, RDO, KVM, Virtual, Xen, Innotek or Parallels; "Física" for any other hardware; "-" when the host has no Falcon sensor or the sensor does not report the hardware.
+
+  Agents without connection (Audit):
+
+  SIEM agents disconnected, or never connected, for more than 7 days - counted from the last keep alive, or from the registration for those that never connected - do not enter the inventory: they are set apart in AUDIT_ProtectedServers-DisconnectedAgents, with name, IP, system, status, last keep alive, registration date and days without connection, before being removed from SIEM.
+structure_notes: |-
+  The data sources will be organized into the columns Host ID, Host Tenant, Host VM, Host Name, Host System, MAC Address, IP Address, Appliance?, Department, Falcon, Tenable, SIEM, PAM, VMware Tools, Host State, Host Type, Host Owner, Source, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/ProtectedServers/YYYY-MM-DD/Inventory.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Host ID": "vm-1000001",
+    "Host Tenant": "EXAMPLE_ABC_ORG",
+    "Host VM": "ABC-APP-SRV-01",
+    "Host Name": "ABC-APP-SRV-01",
+    "Host System": "Rocky Linux (64-bit)",
+    "MAC Address": [
+      "00:50:56:aa:bb:02",
+      "00:50:56:aa:bb:01"
+    ],
+    "IP Address": [
+      "10.20.30.40",
+      "fe80::1a2b:3c4d:5e6f:7a8b"
+    ],
+    "Appliance?": "NOT APPLIANCE",
+    "Department": "ENGINEERING",
+    "Falcon": "OK",
+    "Tenable": "OK",
+    "SIEM": "OK",
+    "PAM": "OK",
+    "VMware Tools": "OK",
+    "Host State": "Ligada",
+    "Host Type": "Virtual",
+    "Host Owner": "john.smith@example.net",
+    "Source": "VMWARE"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__ProtectedServers"
+last_reviewed: '2026-11-23'

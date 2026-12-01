@@ -1,0 +1,49 @@
+id: GOLD_HealthCloudSec-Misconfigurations
+layer: gold
+project: CloudSec Health Check Report
+sources_silver:
+- SILVER_HealthCloudSec-Misconfigurations
+sources_audit: []
+description: |-
+  The Gold layer consolidates the data from the Silver layer into indicators ready for analytical and executive consumption.
+
+  All indicators must be generated per client, department group, and/or department.
+
+  The generated indicators are:
+kpis:
+- title: Open cloud misconfigurations by severity
+  calculation: sum of Misconfigurations grouped by Severity.
+  filters: null
+  reason: it is the real size of the cloud's configuration debt - each unit is a resource that fails a rule. Separating by severity prevents a large volume of low-impact failures from hiding the few critical ones that actually open a path for an attack, and the evolution across months shows whether remediation is keeping up with the emergence of new failures.
+  view: numeric sum by Severity and by reference month, detailed in a list with Cloud Provider, Account Id, Rule Name, and Misconfigurations. This identifies the rule that concentrates the volume of each severity.
+
+- title: Failing cloud configuration rules
+  calculation: count of distinct Rule Id and Account Id pairs with Attention on the Rule Compliance item, grouped by Severity.
+  filters: null
+  reason: shows how many distinct fixes the cloud team has ahead, without the distortion of resource volume - a rule that fails on a thousand resources is usually resolved with a single change. It is the number that translates configuration debt into work to plan.
+  view: numeric count by Severity and by reference month, detailed in a list with Cloud Provider, Account Id, Region, Rule Name, Misconfigurations, and Control. This builds the remediation queue per account.
+
+- title: Cloud misconfigurations by account
+  calculation: sum of Misconfigurations grouped by Cloud Provider and Account Id.
+  filters: null
+  reason: points to the accounts that concentrate the configuration debt and helps decide which team needs to act first. An account that stands out from the others usually indicates an environment created outside the standard, without the guardrails applied to the others.
+  view: numeric sum by Cloud Provider and Account Id and by reference month, detailed by Severity with Misconfigurations. This distinguishes the account with many minor failures from the account with critical failures.
+
+- title: Cloud configuration failure rate
+  calculation: sum of Misconfigurations divided by the sum of Assessed Assets, as a percentage.
+  filters: rows with Assessed Assets greater than zero.
+  reason: normalizes the configuration debt by the size of the environment. As the cloud grows, the absolute volume of failures tends to rise even as posture improves; if the rate falls across months, new resources are being born more secure than the old ones.
+  view: percentage by reference month, detailed by Cloud Provider with Misconfigurations and Assessed Assets. This compares posture across providers.
+
+- title: Critical and high rules with widespread failure
+  calculation: count of distinct Rule Id values with Severity equal to Critical or High and Failure Rate (%) greater than or equal to 90.
+  filters: null
+  reason: a serious rule that fails on almost every resource it assesses indicates a wrong deployment pattern - a template, an infrastructure-as-code module, or a default account configuration - and not an isolated resource. Fixing the source resolves all occurrences at once and prevents new resources from inheriting the failure.
+  view: numeric count by reference month, detailed in a list with Cloud Provider, Account Id, Rule Name, Severity, Misconfigurations, Assessed Assets, and Failure Rate (%). This identifies the source to fix.
+
+- title: Cloud misconfigurations by control type
+  calculation: sum of Misconfigurations grouped by Control Type.
+  filters: rows with Control Type different from "-".
+  reason: shows in which security area the cloud's weakness lies - network, identity, data protection, logging. It directs the guardrails, the cloud organization policies, and team training to the area that generates the most failures.
+  view: numeric sum by Control Type and by reference month, detailed in a list with Control, Rule Name, and Misconfigurations. This identifies the control and the rules that weigh most in each area.
+last_reviewed: '2026-11-30'

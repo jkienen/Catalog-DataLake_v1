@@ -1,0 +1,73 @@
+id: SILVER_CVulnerabilities-RunningImages
+layer: silver
+project: Vulnerability Management (Containers)
+sources_raw:
+- RAW_Crowdstrike-RunningImages
+- RAW_Crowdstrike-ImageRegistries
+sources_silver: []
+generates_audits: NA
+execution_schedule: Sundays at 02:00 AM and on the 1st of the month at 02:00 AM
+filters: |-
+  The Silver layer keeps only the records that meet the following conditions:
+
+  - Repeated records of the same image (same identifier), which appear when the list changes while the pages are being read, are discarded; the first one is kept.
+pipeline: |-
+  The Data Science team will be responsible for retrieving the raw data from the Raw layer and structuring it as shown in the next step.
+
+  Granularity:
+
+  One row per image running in the Kubernetes clusters and on the container hosts.
+
+  Cluster Name:
+
+  The distinct clusters in which the image runs, comma-separated; "-" for images that run only on standalone container hosts, outside a cluster.
+
+  Hosts:
+
+  Number of hosts running the image.
+
+  Last Seen:
+
+  Converted from the UTC time returned by the platform to America/Sao_Paulo (UTC-3) and formatted as YYYY-MM-DD; "-" when empty.
+
+  Item: Image Assessed:
+
+  "Ok" when the platform has already assessed the image; "Attention" when it has not - the image runs with unknown vulnerabilities.
+
+  Item: Registry Connected:
+
+  "Ok" when the registry the image comes from is connected to Falcon; "Attention" when it is not - only images from connected registries are assessed. The comparison is made by the registry's host name, in lowercase, against the addresses of the connected registries, and the alternative Docker Hub names (index.docker.io, registry-1.docker.io, registry.hub.docker.com) count as docker.io. "-" when the list of connected registries could not be read.
+structure_notes: |-
+  The data sources will be organized into the columns Registry, Repository, Tag, Image Name, Image Id, Image Digest, Cluster Name, Hosts, Containers, Running Containers, Last Seen, Vulnerabilities, Detections, Item: Image Assessed, Item: Registry Connected, Reference Month, Reference Year, Reference Date, ensuring consistency, asset traceability, and data readiness for the indicators layer.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/CVulnerabilities/YYYY-MM-DD/RunningImages.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+sample_output: |-
+  {
+    "Registry": "registry.k8s.io",
+    "Repository": "kube-state-metrics/kube-state-metrics",
+    "Tag": "v2.20.0",
+    "Image Name": "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0",
+    "Image Id": "4444dddd5555eeee6666ffff7777aaaa8888bbbb9999cccc0000dddd1111eeee",
+    "Image Digest": "sha256:5555eeee6666ffff7777aaaa8888bbbb9999cccc0000dddd1111eeee2222ffff",
+    "Cluster Name": "prod-cluster-01",
+    "Hosts": 7,
+    "Containers": 7,
+    "Running Containers": 6,
+    "Last Seen": "2026-11-29",
+    "Vulnerabilities": 0,
+    "Detections": 0,
+    "Item: Image Assessed": "Attention",
+    "Item: Registry Connected": "Attention",
+    "Reference Month": "11",
+    "Reference Year": "2026",
+    "Reference Date": "2026-11-30"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__CVulnerabilities"
+last_reviewed: '2026-11-30'

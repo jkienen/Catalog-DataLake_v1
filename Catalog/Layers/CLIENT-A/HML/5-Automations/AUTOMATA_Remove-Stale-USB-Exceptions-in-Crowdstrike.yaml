@@ -1,0 +1,21 @@
+id: AUTOMATA_Remove-Stale-USB-Exceptions-in-Crowdstrike
+layer: automation
+project: USB Device Control
+description: |-
+  Removal of Unused Exceptions — Crowdstrike:
+
+  Remove the Device Control (USB) exception that allows devices that have gone 90 days or more without recorded "Full access" use. Block exceptions (BLOCK_ALL) are never removed: they do not enter the source Audit.
+sources_silver: []
+sources_audit:
+- AUDIT_USBControl-StaleExceptions
+target: Crowdstrike
+frequency: Monthly
+execution_schedule: On the 10th of the month at 07:00 AM
+filters: |-
+  Perform the action only on the records with the following conditions:
+
+  - Is Conclusive: true
+pipeline: |-
+  The SOAR tool will be responsible for retrieving the records from the Audit layer, applying the necessary filters, and automatically removing the Device Control (USB) exception from the Crowdstrike policy.
+source_repo: "?"
+last_reviewed: '2026-08-10'
