@@ -1,0 +1,41 @@
+id: RAW_Crowdstrike-CSPMAzureManagementGroups
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (CSPM Azure Management Groups)
+  - GET /cloud-connect-cspm-azure/entities/management-group/v1
+description: |-
+  Obtains the Azure management groups registered in Falcon Cloud Security, with the tenant, the default subscription and the registration status.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 0.4Kb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+filters: |-
+  Run the query with the following conditions:
+
+  - limit: 500
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/CROWDSTRIKE/YYYY-MM-DD/CSPMAzureManagementGroups.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "ID": 1000,
+    "CreatedAt": "2026-10-19T19:05:24.662709Z",
+    "UpdatedAt": "2026-10-19T20:09:18.641565Z",
+    "DeletedAt": null,
+    "cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "tenant_id": "aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb",
+    "azure_management_group_id": "aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb",
+    "default_subscription_id": "cccccccc-4444-5555-6666-dddddddddddd",
+    "status": "Event_DiscoverAccountStatusSetupIncomplete"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

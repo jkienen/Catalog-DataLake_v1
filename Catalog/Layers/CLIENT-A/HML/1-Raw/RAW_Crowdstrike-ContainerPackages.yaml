@@ -1,0 +1,50 @@
+id: RAW_Crowdstrike-ContainerPackages
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Container Packages)
+  - GET /container-security/combined/packages/v2
+description: |-
+  Obtains the vulnerable packages of the assessed container images, one record per package and CVE, including package name and version, type (system package or language library), license, CVE, severity, vulnerability description, the versions that fix it, and the number of images (all and running) that contain the package.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 15.3Mb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the endpoint returns at most 100 packages per page, regardless of the requested limit, and each package comes with one record per CVE - that is why the offset advances 100 packages at a time, and not by the number of records received. The query is paginated by offset until it reaches the total reported by the API, with a fixed sort order - without it, pagination repeats some records and skips others. A page rejected for too many requests (429) is requested again after a pause.
+filters: |-
+  Run the query with the following conditions:
+
+  - filter: "vulnerability_count:>0"
+  - limit: 100
+  - offset: number of packages already traversed, 100 at a time (0 on the first call)
+  - sort: package_name_version.asc
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/CROWDSTRIKE/YYYY-MM-DD/ContainerPackages.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "cveid": "CVE-2026-49356",
+    "severity": "Low",
+    "vulnerability_description": "Babel is a compiler for writing next generation JavaScript. Prior to 8.0.0-rc.6 and 7.29.6, @babel/core affected by an arbitrary file read via a sourceMappingURL comment. Using @babel/core to compile maliciously crafted code can allow an attacker to read any source map from the system that is running Babel, if the attacker controls the input source code, can read the output source code, and knows the path of the source map file that they want to read. This vulnerability is fixed in 8.0.0-rc.6 and 7.29.6.\n",
+    "fix_resolution": [
+      "upgrade to version 7.29.6"
+    ],
+    "cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "package_name_version": "@babel/core 7.21.0",
+    "type": "JS",
+    "license": "MIT",
+    "running_images": 0,
+    "all_images": 59,
+    "ai_related": false
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__CVulnerabilities"
+last_reviewed: '2026-11-30'

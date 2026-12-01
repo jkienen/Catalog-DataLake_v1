@@ -1,0 +1,59 @@
+id: RAW_Crowdstrike-AssessedImages
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Image Assessment Images)
+  - GET /container-security/combined/image-assessment/images/v1
+description: |-
+  Obtains the container images assessed by Falcon in the connected registries, including registry, repository, tag, identifier and digest, base system, architecture, first and last seen, number of containers, packages, and vulnerable layers, number and highest severity of vulnerabilities and detections, and the links to the image report.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 4.6Mb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the query is paginated by offset until it reaches the total reported by the API, with a fixed sort order - without it, pagination repeats some records and skips others. A page rejected for too many requests (429) is requested again after a pause.
+filters: |-
+  Run the query with the following conditions:
+
+  - limit: 1000
+  - offset: number of images already obtained (0 on the first call)
+  - sort: image_id.asc
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/CROWDSTRIKE/YYYY-MM-DD/AssessedImages.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "image_id": "2222bbbb3333cccc4444dddd5555eeee6666ffff7777aaaa8888bbbb9999cccc",
+    "image_digest": "3333cccc4444dddd5555eeee6666ffff7777aaaa8888bbbb9999cccc0000dddd",
+    "index_digest": "",
+    "multi_arch": false,
+    "registry": "https://us-central1-docker.pkg.dev (example-project/GCP REPO)",
+    "repository": "example-project/team/example-app",
+    "tag": "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b",
+    "base_os": "Alpine 3.20.6",
+    "first_seen": "2026-04-23T19:54:53Z",
+    "last_seen": "2026-11-28T20:03:54Z",
+    "vulnerabilities": 102,
+    "highest_vulnerability_severity": "Critical",
+    "detections": 1,
+    "highest_detection_severity": "Medium",
+    "containers": 0,
+    "layers_with_vulnerabilities": 4,
+    "packages": 280,
+    "warning": 0,
+    "report_url_by_id_and_digest": "https://container-upload.crowdstrike.com/reports?image_id=2222bbbb3333cccc4444dddd5555eeee6666ffff7777aaaa8888bbbb9999cccc&digest=3333cccc4444dddd5555eeee6666ffff7777aaaa8888bbbb9999cccc0000dddd",
+    "report_url_by_repo_and_tag": "https://container-upload.crowdstrike.com/reports?repository=example-project%2Fteam%2Fexample-app&tag=0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b",
+    "architecture": "amd64",
+    "ai_related": false
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__CVulnerabilities"
+last_reviewed: '2026-11-30'

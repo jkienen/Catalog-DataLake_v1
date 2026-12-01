@@ -1,0 +1,55 @@
+id: RAW_Crowdstrike-K8SClusterCounts
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Kubernetes Cluster Counts)
+  - GET /container-security/aggregates/nodes/count/v1
+  - GET /container-security/aggregates/pods/count/v1
+  - GET /container-security/aggregates/containers/count/v1
+  - GET /container-security/aggregates/containers/sensor-coverage/v1
+  - GET /container-security/aggregates/unidentified-containers/count/v1
+description: |-
+  Obtains, for each Kubernetes cluster, the number of nodes, pods and containers seen by Falcon, the sensor coverage over the containers (containers with a sensor over the total), and the number of unidentified containers.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 0.6Kb
+execution_schedule: Sundays at 08:00 AM and on the 1st of the month at 08:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: there are five counts per cluster, one call each, with the cluster identifiers obtained from RAW_Crowdstrike-K8SClusters. The sample shows the sensor coverage response; the other four return a list with a single count field.
+filters: |-
+  Run the query with the following conditions:
+
+  - filter: "cluster_id:'<cluster identifier>'" (in each of the five calls, once per cluster from RAW_Crowdstrike-K8SClusters)
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/CROWDSTRIKE/YYYY-MM-DD/K8SClusterCounts.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "call": "read_sensor_coverage",
+    "filter": "cluster_id",
+    "resources": [
+      {
+        "name": "containers-sensor-coverage",
+        "buckets": [
+          {
+            "label": "numerator",
+            "count": 309043
+          },
+          {
+            "label": "denominator",
+            "count": 310531
+          }
+        ]
+      }
+    ]
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

@@ -1,0 +1,53 @@
+id: RAW_Crowdstrike-ContainerVulns
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Container Vulnerabilities)
+  - GET /container-security/combined/vulnerabilities/v1
+description: |-
+  Obtains the vulnerabilities found in container images, one record per CVE, including severity, CVSS score, CrowdStrike priority rating, exploitation status, presence and deadlines in the CISA Known Exploited Vulnerabilities (KEV) catalog, whether a fix is available, the number of images, containers, and packages affected, the publication date, and the CVE description.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 8.5Mb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the query is paginated by offset until it reaches the total reported by the API, with a fixed sort order - without it, pagination repeats some records and skips others. A page rejected for too many requests (429) is requested again after a pause.
+filters: |-
+  Run the query with the following conditions:
+
+  - limit: 1000
+  - offset: number of vulnerabilities already obtained (0 on the first call)
+  - sort: cve_id.asc
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/CROWDSTRIKE/YYYY-MM-DD/ContainerVulns.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "cve_id": "CVE-2020-11023",
+    "severity": "Medium",
+    "cvss_score": 6.1,
+    "cps_current_rating": "Critical",
+    "description": "In jQuery versions greater than or equal to 1.0.3 and before 3.5.0, passing HTML containing <option> elements from untrusted sources - even after sanitizing it - to one of jQuery's DOM manipulation methods (i.e. .html(), .append(), and others) may execute untrusted code. This problem is patched in jQuery 3.5.0.\n",
+    "exploit_found": true,
+    "exploited_status": 90,
+    "exploited_status_string": "Actively used",
+    "published_date": "2020-04-29T21:15:00Z",
+    "images_impacted": 1,
+    "packages_impacted": 1,
+    "containers_impacted": 4,
+    "remediation_available": true,
+    "ai_related": false,
+    "is_on_cisa_kev": true,
+    "cisa_kev_date_added": "2025-01-23T00:00:00Z",
+    "cisa_kev_date_due": "2025-02-13T00:00:00Z"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__CVulnerabilities"
+last_reviewed: '2026-11-30'

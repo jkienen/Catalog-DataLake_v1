@@ -1,0 +1,151 @@
+id: RAW_Crowdstrike-IDPDetections
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Identity Protection Detections - Alerts)
+  - GET /alerts/queries/alerts/v2
+  - POST /alerts/entities/alerts/v2
+description: |-
+  Obtains the Identity Protection detections created in the previous month, except those with informational severity, including detection identification and pattern, name and description, severity and confidence, MITRE tactic and technique, source account, endpoint, IP and location, accessed application, model anomaly indicators, status, resolution, assignee and triage comments, and the creation, update and resolution dates.
+load_type: Full
+frequency: Monthly
+volume_per_frequency: 1.5Mb
+execution_schedule: On the 1st of the month at 05:30 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the extraction is done in two steps - the first query returns the detection identifiers, paginated by offset until reaching the total reported by the API; the second retrieves the detection details, up to 500 identifiers per call.
+filters: |-
+  Run the query with the following conditions:
+
+  (GET /alerts/queries/alerts/v2)
+  - filter: "product:'idp'+severity_name:!'Informational'+created_timestamp:>='<1st day of the previous month, 00:00 (UTC-3) converted to UTC>'+created_timestamp:<'<1st day of the current month, 00:00 (UTC-3) converted to UTC>'"
+  - limit: 1000
+  - offset: number of identifiers already obtained (0 on the first call)
+  - sort: "created_timestamp.desc"
+
+  (POST /alerts/entities/alerts/v2)
+  - composite_ids: identifiers obtained in the previous step, up to 500 per call
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/CROWDSTRIKE/YYYY-MM-DD/IDPDetections.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+      "activity_browser": "Chrome 155.0.0",
+      "activity_id": "A1B2C3D4-E5F6-3A7B-8C9D-0E1F2A3B4C5D",
+      "activity_os": "Windows",
+      "agent_id": "aaaa1111bbbb2222cccc3333dddd4444",
+      "aggregate_id": "aggind:1111aaaa2222bbbb3333cccc4444dddd:5E6F7A8B-9C0D-4E1F-A2B3-C4D5E6F7A8B9",
+      "assigned_to_name": "SOC - John Doe",
+      "assigned_to_uid": "john.smith@corp.example.com",
+      "assigned_to_uuid": "11112222-3333-4444-5555-666677778888",
+      "cid": "1111aaaa2222bbbb3333cccc4444dddd",
+      "comment": "Checked with the responsible team. Low-severity alerts triggered by environment factors (IP, location, device). Sampled cases confirmed as legitimate with the users.",
+      "comments": [
+          {
+              "falcon_user_id": "john.smith@corp.example.com",
+              "timestamp": "2026-10-15T21:28:54.638555232Z",
+              "value": "Checked with the responsible team. Low-severity alerts triggered by environment factors (IP, location, device). Sampled cases confirmed as legitimate with the users."
+          }
+      ],
+      "composite_id": "1111aaaa2222bbbb3333cccc4444dddd:ind:1111aaaa2222bbbb3333cccc4444dddd:5E6F7A8B-9C0D-4E1F-A2B3-C4D5E6F7A8B9",
+      "confidence": 40,
+      "context_timestamp": "2026-10-15T17:06:09.000Z",
+      "crawled_timestamp": "2026-10-15T18:23:33.586309264Z",
+      "created_timestamp": "2026-10-15T17:24:33.688663336Z",
+      "data_domains": [
+          "Identity"
+      ],
+      "description": "A web-based activity was detected as anomalous by ML model",
+      "display_name": "Suspicious web-based activity (ML)",
+      "end_time": "2026-10-15T17:06:09.000Z",
+      "falcon_host_link": "https://falcon.crowdstrike.com/identity-protection/detections/1111aaaa2222bbbb3333cccc4444dddd:ind:1111aaaa2222bbbb3333cccc4444dddd:5E6F7A8B-9C0D-4E1F-A2B3-C4D5E6F7A8B9?_cid=a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+      "host_names": [
+          "wks-0101.corp.example.com"
+      ],
+      "id": "ind:1111aaaa2222bbbb3333cccc4444dddd:5E6F7A8B-9C0D-4E1F-A2B3-C4D5E6F7A8B9",
+      "linked_case_ids": [
+          "0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d"
+      ],
+      "location_country_code": "BR",
+      "location_latitude_as_int": -270000,
+      "location_longitude_as_int": -490000,
+      "mitre_attack": [
+          {
+              "pattern_id": 51164,
+              "tactic_id": "TA0001",
+              "technique_id": "T1078",
+              "tactic": "Initial Access",
+              "technique": "Valid Accounts"
+          }
+      ],
+      "model_anomaly_indicators": [
+          "ENVIRONMENT_UNUSUAL_ISP_DOMAIN",
+          "MISSING_DEVICE_INFO"
+      ],
+      "name": "SuspiciousWebBasedActivityML",
+      "objective": "Gain Access",
+      "origin_cid": "1111aaaa2222bbbb3333cccc4444dddd",
+      "pattern_id": 51164,
+      "poly_id": "AAAbBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0011223344556677889900AaBbCcDdEeFfGgHh==",
+      "product": "idp",
+      "resolution": "false_positive",
+      "scenario": "machine_learning",
+      "seconds_to_resolved": 14663,
+      "seconds_to_triaged": 0,
+      "severity": 20,
+      "severity_name": "Low",
+      "show_in_ui": true,
+      "source_account_azure_id": "22223333-4444-5555-6666-777788889999",
+      "source_account_domain": "CORP.EXAMPLE.COM",
+      "source_account_name": "jane.roe@corp.example.com",
+      "source_account_object_guid": "33334444-5555-6666-7777-888899990000",
+      "source_account_object_sid": "S-1-5-21-1111111111-2222222222-3333333333-44444",
+      "source_account_ou": "corp.example.com/EXAMPLE/UNITS/STATE/CITY/SALES DIVISION/SALES DEPARTMENT/SALES MANAGEMENT/SALES/USER",
+      "source_endpoint_account_object_guid": "44445555-6666-7777-8888-999900001111",
+      "source_endpoint_address_ip4": "203.0.113.27",
+      "source_endpoint_host_name": "wks-0101.corp.example.com",
+      "source_endpoint_ip_address": "203.0.113.27",
+      "source_endpoint_sensor_id": "aaaa1111bbbb2222cccc3333dddd4444",
+      "source_hosts": [
+          "wks-0101.corp.example.com"
+      ],
+      "source_ip_asn_code": "64500",
+      "source_ip_asn_organization": "Example ISP Inc.",
+      "source_ip_isp_classification": "7",
+      "source_ip_isp_domain": "isp.example.net",
+      "source_ips": [
+          "203.0.113.27"
+      ],
+      "source_products": [
+          "Falcon Identity Protection"
+      ],
+      "source_vendors": [
+          "CrowdStrike"
+      ],
+      "sso_application_identifier": "Application - Dev",
+      "start_time": "2026-10-15T17:06:09.000Z",
+      "status": "closed",
+      "tactic": "Initial Access",
+      "tactic_id": "TA0001",
+      "tags": [
+          "false_positive"
+      ],
+      "technique": "Valid Accounts",
+      "technique_id": "T1078",
+      "timestamp": "2026-10-15T17:23:30.295Z",
+      "type": "idp-session-source-user-endpoint-target-info",
+      "updated_timestamp": "2026-10-15T21:28:54.638557518Z",
+      "user_name": "jane.roe@corp.example.com",
+      "user_names": [
+          "jane.roe@corp.example.com"
+      ]
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthIDP"
+last_reviewed: '2026-11-19'

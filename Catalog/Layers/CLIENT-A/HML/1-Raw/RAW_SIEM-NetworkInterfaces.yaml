@@ -1,0 +1,39 @@
+id: RAW_SIEM-NetworkInterfaces
+layer: raw
+platform: SIEM
+endpoint: |-
+  (Agents Network Interfaces - Syscollector)
+  - GET /experimental/syscollector/netiface
+description: |-
+  Obtains the MAC address of each network interface of the SIEM agents, collected by the system inventory (syscollector), with the identifier of the agent to which the interface belongs.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 400Kb
+execution_schedule: Sundays at 01:30 AM and on the 1st of the month at 01:30 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the query receives the list of active agent identifiers obtained in RAW_SIEM-Agents, and therefore can only run after it; the authentication is the same as SIEM's.
+filters: |-
+  Run the query with the following conditions:
+
+  - agents_list: identifiers of the agents obtained in RAW_SIEM-Agents, comma-separated
+  - select: "mac"
+  - limit: 80
+  - wait_for_complete: true
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/SIEM/YYYY-MM-DD/NetworkInterfaces.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+      "mac": "00:50:56:aa:bb:01",
+      "agent_id": "001"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__ProtectedServers"
+last_reviewed: '2026-11-23'

@@ -1,0 +1,95 @@
+id: RAW_Crowdstrike-K8SNodes
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Kubernetes Nodes)
+  - GET /container-security/combined/nodes/v1
+description: |-
+  Obtains the hosts that run containers - Kubernetes cluster nodes and standalone Docker hosts -, including name, cluster, cloud, operating system, container runtime, Kubernetes version, associated Falcon agents, labels and annotations, host resources, and whether the sensor has visibility into the containers.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 348Kb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+filters: |-
+  Run the query with the following conditions:
+
+  - limit: 200
+  - offset: number of nodes already obtained (0 on the first call)
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/CROWDSTRIKE/YYYY-MM-DD/K8SNodes.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "node_id": "aaaa1111-bbbb-2222-cccc-3333dddd4444",
+    "uid": "aaaa1111-bbbb-2222-cccc-3333dddd4444",
+    "agents": [
+      {
+        "aid": "aaaa1111bbbb2222cccc3333dddd4444",
+        "build": "1007.8.0019508.15",
+        "type": "Falcon sensor for linux"
+      },
+      {
+        "aid": "bbbb2222cccc3333dddd4444eeee5555",
+        "build": "",
+        "type": "Kubernetes admission controller"
+      }
+    ],
+    "annotations_list": [
+      "alpha.kubernetes.io/provided-node-ip=10.20.30.40",
+      "node.alpha.kubernetes.io/ttl=0"
+    ],
+    "architecture": "amd64",
+    "base_image": "",
+    "cloud_name": "Rke2",
+    "cloud_account_id": "",
+    "cloud_instance_id": "unknown",
+    "cloud_instance_type": "rke2",
+    "cloud_region": "",
+    "cloud_service": "",
+    "cluster_id": "cccc3333-dddd-4444-eeee-5555ffff6666",
+    "cluster_name": "onprem-cluster-01",
+    "cpu": "4/4",
+    "container_count": 0,
+    "container_runtime_version": "containerd://v1.7.26-k3s1",
+    "created_at": "2025-04-06T04:20:45Z",
+    "external_ip": "10.20.30.40",
+    "first_seen": "2025-11-25T11:58:41Z",
+    "ipv4": "10.20.30.40",
+    "ipv6": "",
+    "kac_agent_id": "bbbb2222cccc3333dddd4444eeee5555",
+    "kernel_version": "",
+    "kubernetes_version": "v1.29.15+rke2r1",
+    "labels": {
+      "kubernetes.io/arch": "amd64",
+      "kubernetes.io/hostname": "node01.example.internal",
+      "kubernetes.io/os": "linux",
+      "node-role.kubernetes.io/control-plane": "true"
+    },
+    "labels_list": [
+      "kubernetes.io/arch=amd64",
+      "kubernetes.io/hostname=node01.example.internal",
+      "kubernetes.io/os=linux",
+      "node-role.kubernetes.io/control-plane=true"
+    ],
+    "last_seen": "2026-11-29T18:08:23Z",
+    "memory": "3.55GB / 3.55GB",
+    "node_name": "node01.example.internal",
+    "pod_cidr": "10.20.31.0/24",
+    "pod_count": 0,
+    "provider_id": "rke2://node01.example.internal",
+    "os": "AlmaLinux 9.8",
+    "resource_status": "active",
+    "storage": "74.38GB / 565.07GB",
+    "linux_sensor_coverage": true
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

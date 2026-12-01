@@ -1,0 +1,57 @@
+id: RAW_SIEM-DisconnectedAgents
+layer: raw
+platform: SIEM
+endpoint: |-
+  (Agents)
+  - GET /agents
+description: |-
+  Obtains the SIEM agents without connection for more than 7 days - the disconnected ones, counted from the last keep alive, and the ones that never connected, counted from the registration - including agent identifier and name, IP, operating system (name and version), status, date of the last keep alive and registration date. These are the agents removed from SIEM by the automation.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 14Kb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: it is the same endpoint as RAW_SIEM-Agents, with another status filter; the query is paginated by offset until it reaches the total reported by the API. Authentication is done in SIEM itself, which returns a token used in the queries; TLS certificate verification is disabled on all calls. The same dataset carries two record formats: the disconnected agent and the one that never connected, which has no operating system or last keep alive and has the IP "any".
+filters: |-
+  Run the query with the following conditions:
+
+  - status: "disconnected,never_connected"
+  - older_than: "7d"
+  - select: "id,name,ip,os.name,os.version,status,lastKeepAlive,dateAdd"
+  - limit: 500
+  - offset: number of agents already retrieved (0 on the first call)
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/SIEM/YYYY-MM-DD/DisconnectedAgents.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  [
+    {
+      "os": {
+        "name": "Microsoft Windows Server 2025 Standard",
+        "version": "10.0.26100.33296"
+      },
+      "dateAdd": "2025-03-31T17:47:07+00:00",
+      "ip": "10.0.0.10",
+      "id": "100",
+      "status": "disconnected",
+      "name": "SRV-EXAMPLE-01",
+      "lastKeepAlive": "2026-10-21T18:25:15+00:00"
+    },
+    {
+      "dateAdd": "2026-07-27T17:55:20+00:00",
+      "ip": "any",
+      "id": "1001",
+      "status": "never_connected",
+      "name": "host.example.com"
+    }
+  ]
+owner: "Cyber Security Team"
+source_repo: "CYBER__ProtectedServers"
+last_reviewed: '2026-12-01'

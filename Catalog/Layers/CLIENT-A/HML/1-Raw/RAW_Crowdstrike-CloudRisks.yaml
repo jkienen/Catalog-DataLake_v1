@@ -1,0 +1,107 @@
+id: RAW_Crowdstrike-CloudRisks
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Cloud Risks)
+  - GET /cloud-security-risks/combined/cloud-risks/v1
+description: |-
+  Obtains the open cloud risks, which combine factors such as an identity with administrator privilege, a non-rotated credential and internet exposure, including the risk rule, the account, the asset and its type, the severity and the score, the status, the dates it was seen, the risk factors with the remediation for each one, the suggested remediation plan, and the risk narrative.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 726Kb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+filters: |-
+  Run the query with the following conditions:
+
+  - filter: "status:'Open'"
+  - limit: 500
+  - offset: number of risks already obtained (0 on the first call)
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/CROWDSTRIKE/YYYY-MM-DD/CloudRisks.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "id": "aaaa1111-bbbb-2222-cccc-3333dddd4444|1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d|gcp|projects/123456789012|global|iam.googleapis.com/ServiceAccount|//iam.googleapis.com/projects/example-project/serviceAccounts/100000000000000000001",
+    "rule_id": "aaaa1111-bbbb-2222-cccc-3333dddd4444",
+    "rule_name": "Identity with unrotated credentials has administrator privileges",
+    "cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "account_id": "projects/123456789012",
+    "account_name": "Example Project",
+    "provider": "GCP",
+    "crn": "gcp|projects/123456789012|global|iam.googleapis.com/ServiceAccount|//iam.googleapis.com/projects/example-project/serviceAccounts/100000000000000000001",
+    "asset_id": "//iam.googleapis.com/projects/example-project/serviceAccounts/100000000000000000001",
+    "asset_name": "",
+    "asset_type": "iam.googleapis.com/ServiceAccount",
+    "service_category": "Identity",
+    "asset_region": "global",
+    "agv2_id": "AAAAaaaaBBBBbbbbCCCCccccDDDDddddEEEEeeeeFFFF",
+    "score": 70,
+    "status": "Open",
+    "severity": "High",
+    "first_seen": "2026-07-16T18:40:12.502Z",
+    "last_seen": "2026-11-30T07:49:20.485Z",
+    "disabled": false,
+    "insight_categories": [
+      "Identity"
+    ],
+    "rule_description": "This identity has administrative privileges and credentials that have not been rotated within the recommended timeframe. The combination of admin-level access and stale credentials creates significant security exposure, as successful credential compromise could provide prolonged unauthorized administrative access to cloud resources, enabling attackers to modify configurations, exfiltrate data, and establish persistent access mechanisms.",
+    "asset_gcrn": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d|gcp|projects/123456789012|global|iam.googleapis.com/ServiceAccount|//iam.googleapis.com/projects/example-project/serviceAccounts/100000000000000000001",
+    "cloud_groups": null,
+    "adversaries": [],
+    "risk_factors": [
+      {
+        "insight_name": "Unrotated Credentials",
+        "insight_id": "identityUnrotatedAccessKeys",
+        "remediation_title": "The service account `example-sa` has active keys that haven't been rotated in the past three months.",
+        "remediation": [
+          {
+            "title": "Google Cloud console",
+            "content": "Google Cloud Console Steps for Remediation\n\n- Step 1: Login to the GCP project example-project.\n- Step 2: Navigate to the service account keys page.\n- Step 3: Create or import a new key and delete the old unrotated key(s)."
+          }
+        ]
+      }
+    ],
+    "graph": {},
+    "remediation_plan": {
+      "steps": [
+        {
+          "confidence": "High",
+          "description": "Create a new key for the service account, migrate all consuming services to it, and delete the unrotated keys.",
+          "estimated_time": "30 minutes",
+          "links": [
+            {
+              "label": "View remediation",
+              "target": "identityUnrotatedAccessKeys"
+            }
+          ],
+          "prerequisites": [
+            "Requires iam.serviceAccountKeys.create, iam.serviceAccountKeys.list, and iam.serviceAccountKeys.delete permissions on the service account"
+          ],
+          "title": "Rotate stale service account keys and delete old keys",
+          "validations": [
+            "Confirm only keys created within the last 90 days are active"
+          ]
+        }
+      ],
+      "summary": "First, reduce the blast radius by scoping down the administrative privileges, then rotate the stale service account keys and delete the old ones."
+    },
+    "risk_summary": {
+      "adversaries": [],
+      "narrative": "An attacker who compromises the unrotated credentials gains immediate administrative access due to the combination of stale keys and elevated privileges.",
+      "risk_factors": [
+        "identityIsAdmin",
+        "identityUnrotatedAccessKeys"
+      ],
+      "severity_tone": "high"
+    }
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

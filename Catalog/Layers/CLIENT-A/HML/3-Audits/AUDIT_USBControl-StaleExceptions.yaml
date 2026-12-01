@@ -1,0 +1,22 @@
+id: AUDIT_USBControl-StaleExceptions
+layer: audit
+project: USB Device Control
+sources_silver:
+- SILVER_USBControl-UsageManagement
+description: |-
+  USB Control - Inactive Devices:
+
+  Exceptions with the "Is Active" column marked as False, disregarding the exceptions with "Exception Action" equal to BLOCK_ALL - they block the device instead of allowing it, never record "Full access" usage and remain only in the Silver, as a record. The "Is Conclusive" column indicates which of them already have enough history and age (90 days) to be removed; the others stay in the Audit for follow-up.
+
+  Note: they will be stored separately for later tracking and possible automatic removal of the exception.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/USBControl/YYYY-MM-DD/StaleExceptions.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+owner: "Cyber Security Team"
+source_repo: "CYBER__DeviceControl"
+last_reviewed: '2026-08-10'

@@ -1,0 +1,39 @@
+id: RAW_PAM-Devices
+layer: raw
+platform: PAM
+endpoint: |-
+  (Devices)
+  - GET /api/pam/device
+description: |-
+  Obtains the devices registered in the PAM password vault (PAM), including identifier, host name, IP, model, type, manufacturer, site, and tags.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 475Kb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the query uses the company's API gateway token, the same one used to obtain the vault secrets.
+filters: NA
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/PAM/YYYY-MM-DD/Devices.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+      "id": "1",
+      "hostname": "SRV-ABC-APP-PRD",
+      "ip": "10.20.30.40",
+      "model": "Ubuntu Server 16.04",
+      "type": "Server",
+      "vendor": "Ubuntu",
+      "site": "Default",
+      "tags": "cyber"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__ProtectedServers"
+last_reviewed: '2026-11-23'

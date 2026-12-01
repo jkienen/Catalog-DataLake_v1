@@ -1,0 +1,58 @@
+id: RAW_Crowdstrike-RunningImages
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Running Container Images)
+  - GET /container-security/combined/container-images/v1
+description: |-
+  Obtains the container images running in the Kubernetes clusters and on the container hosts monitored by Falcon, including image registry, repository, tag, identifier, and digest, the clusters and hosts where it runs, number of containers (total and running), last seen, whether the image has already been assessed, and the number of vulnerabilities and detections of the image.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 3.2Mb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the query is paginated by offset until it reaches the total reported by the API, with a fixed sort order - without it, pagination repeats some records and skips others. A page rejected for too many requests (429) is requested again after a pause. The list changes while the pages are being read, so the same image may appear twice; the duplication is handled in the Silver layer.
+filters: |-
+  Run the query with the following conditions:
+
+  - limit: 1000
+  - offset: number of images already obtained (0 on the first call)
+  - sort: image_digest.asc
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/CROWDSTRIKE/YYYY-MM-DD/RunningImages.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "id": "registry.example.com-team/example-app-hml-1a2b3c4d-sha256:aaaa1111bbbb2222cccc3333dddd4444eeee5555ffff6666aaaa7777bbbb8888",
+    "image_name": "registry.example.com/team/example-app-hml:1a2b3c4d",
+    "image_digest": "sha256:aaaa1111bbbb2222cccc3333dddd4444eeee5555ffff6666aaaa7777bbbb8888",
+    "image_id": "1111aaaa2222bbbb3333cccc4444dddd5555eeee6666ffff7777aaaa8888bbbb",
+    "image_registry": "registry.example.com",
+    "image_repository": "team/example-app-hml",
+    "image_tag": "1a2b3c4d",
+    "image_has_been_assessed": false,
+    "image_vulnerability_count": 0,
+    "image_detection_count": 0,
+    "last_seen": "2026-11-23T19:07:33Z",
+    "containers_running_status": null,
+    "hosts": [
+      "aaaa1111bbbb2222cccc3333dddd4444",
+      "bbbb2222cccc3333dddd4444eeee5555"
+    ],
+    "container_count": 12,
+    "running_container_count": 0,
+    "cluster_info": [
+      {}
+    ]
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__CVulnerabilities"
+last_reviewed: '2026-11-30'

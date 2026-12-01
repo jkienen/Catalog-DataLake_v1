@@ -1,0 +1,45 @@
+id: RAW_SIEM-Agents
+layer: raw
+platform: SIEM
+endpoint: |-
+  (Agents)
+  - GET /agents
+description: |-
+  Obtains the active SIEM agents, including agent identifier and name, IP, agent version, operating system (name and version), and the date of the last keep alive. The list includes the SIEM manager itself (agent 000).
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 200Kb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: authentication is done in SIEM itself, which returns a token used in the queries; TLS certificate verification is disabled on all calls.
+filters: |-
+  Run the query with the following conditions:
+
+  - status: "active"
+  - select: "id,name,version,ip,os.name,os.version,lastKeepAlive"
+  - limit: 1200
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/SIEM/YYYY-MM-DD/Agents.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+      "os": {
+          "name": "Amazon Linux",
+          "version": "2023"
+      },
+      "name": "siem-manager-0",
+      "lastKeepAlive": "9999-12-31T23:59:59+00:00",
+      "id": "000",
+      "ip": "127.0.0.1",
+      "version": "SIEM v4.x"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__ProtectedServers"
+last_reviewed: '2026-11-23'

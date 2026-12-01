@@ -1,0 +1,67 @@
+id: RAW_Tenable-Agents
+layer: raw
+platform: Tenable
+endpoint: |-
+  (Agents)
+  - GET /scanners/{scanner_id}/agents
+description: |-
+  Obtains the Nessus agents linked to Tenable, including agent and associated asset identification, platform and distribution, IP, agent version, scan groups it belongs to, connection state, date of the last connection, of the last scan, and of the linking, and the agent's health.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 800Kb
+execution_schedule: Sundays at 02:30 AM and on the 1st of the month at 02:30 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the query is paginated by the SDK (limit and offset) until it returns all of the scanner's agents.
+filters: |-
+  Run the query with the following conditions:
+
+  - scanner_id: 1
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/TENABLE/YYYY-MM-DD/Agents.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+      "id": 10000001,
+      "uuid": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+      "name": "host01.example.com",
+      "platform": "LINUX",
+      "distro": "es9-x86-64",
+      "ip": "10.20.30.40",
+      "last_scanned": 1795139135,
+      "plugin_feed_id": "202611182054",
+      "core_build": "33",
+      "core_version": "11.2.4",
+      "linked_on": 1784133412,
+      "last_connect": 1795435713,
+      "status": "on",
+      "groups": [
+          {
+              "name": "LINUX_WEEKLY",
+              "id": 100001
+          }
+      ],
+      "supports_remote_logs": true,
+      "network_uuid": "00000000-0000-0000-0000-000000000000",
+      "network_name": "Default",
+      "profile_uuid": "00000000-0000-0000-0000-000000000000",
+      "profile_name": "Default",
+      "supports_remote_settings": true,
+      "asset_uuid": "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+      "health": 0,
+      "health_state_name": "HEALTHY",
+      "safe_mode": 0,
+      "last_safe_mode": 1784133832083,
+      "fredi_status": false,
+      "runtime_scanning_health": -1,
+      "nessus_scanning_health": 0
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__ProtectedServers"
+last_reviewed: '2026-11-23'

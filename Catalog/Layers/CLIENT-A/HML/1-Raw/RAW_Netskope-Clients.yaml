@@ -1,0 +1,151 @@
+id: RAW_Netskope-Clients
+layer: raw
+platform: Netskope
+endpoint: |-
+  (Clients)
+  - POST /api/v1/clients
+description: |-
+  Obtains the devices with the Netskope client installed, including device and client identification, version and installation date, host data (manufacturer, model, name, operating system and version, serial number and MAC addresses, steering configuration), the client's last event with the status of Internet Security (Web Filter), of Private Access, and of the client as a whole, the device users with their groups and OU, and the on-prem and connection status (IPs, POP, and egress location).
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 30Mb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the query uses the Netskope REST API v1 token, sent in the request body (not in the URL), and is paginated by offset (skip) until a page comes back with fewer records than the limit. The actual response differs from the vendor's documentation: each device comes inside "attributes", and the statuses and events come as text ("Enabled", "Tunnel Up"), not as numbers.
+filters: |-
+  Run the query with the following conditions:
+
+  - token: REST API v1 token (in the request body)
+  - limit: 4000
+  - skip: number of devices already obtained (0 on the first call)
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/NETSKOPE/YYYY-MM-DD/Clients.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+      "attributes": {
+          "_id": "a1b2c3d4e5f6g7h8i9j0_1A2B3C4D-5E6F-7A8B-9C0D-1E2F3A4B5C6D",
+          "client_version": "141.1.14.2843",
+          "device_id": "a1b2c3d4e5f6g7h8i9j0_1A2B3C4D-5E6F-7A8B-9C0D-1E2F3A4B5C6D",
+          "client_install_time": 1795182619,
+          "last_event_service_name": "Internet Security",
+          "onprem_status": {
+              "match_ip": "203.0.113.10",
+              "method": "Egress_IP",
+              "status": "off-prem"
+          },
+          "onpremises_status": "off-prem",
+          "pop_pinned": "No",
+          "pop_name": "Not Available",
+          "last_event": {
+              "actor": "System",
+              "event": "Tunnel Up",
+              "npa_status": "Enabled",
+              "service_name": "Internet Security",
+              "status": "Enabled",
+              "status_v2": "Enabled",
+              "timestamp": 1795441802,
+              "event_details": ""
+          },
+          "host_info": {
+              "device_make": "Dell Inc.",
+              "device_model": "Latitude 3410",
+              "hostname": "ABC-XYZ-0001",
+              "last_hostinfo_update_timestamp": 1795182697,
+              "managementID": "unknown",
+              "migrated_revision": "",
+              "old_nsdeviceuid": "",
+              "steeringConfig": "Default tenant config",
+              "clientConfig": "Default tenant config",
+              "nsdeviceuid": "1A2B3C4D-5E6F-7A8B-9C0D-1E2F3A4B5C6D",
+              "os": "Windows",
+              "os_version": "11.0.26200",
+              "serialNumber": "SN00000",
+              "macAddresses": [
+                  "C0:25:A5:00:00:01"
+              ]
+          },
+          "users": [
+              {
+                  "_id": "11112222-3333-4444-5555-666677778888",
+                  "device_classification_status": "Unmanaged",
+                  "device_classification_custom_status": "unmanaged",
+                  "last_event": {
+                      "actor": "System",
+                      "event": "Tunnel Up",
+                      "npa_status": "Enabled",
+                      "service_name": "Internet Security",
+                      "status": "Enabled",
+                      "status_v2": "Enabled",
+                      "timestamp": 1795441802,
+                      "event_details": ""
+                  },
+                  "userkey": "a1b2c3d4e5f6g7h8i9j0",
+                  "username": "john.smith@example.net",
+                  "user_added_time": 1795139886,
+                  "user_source": "Manual",
+                  "user_state": 0,
+                  "user_groups": [
+                      "example.net/EXAMPLE/INFRASTRUCTURE/SECURITY GROUPS/CYBER/NETSKOPE/NETSKOPE-USERS"
+                  ],
+                  "organization_unit": "example.net/EXAMPLE/UNITS/STATE/CITY/EXAMPLE DIVISION/EXAMPLE DEPARTMENT/USER"
+              }
+          ],
+          "epdlp": {
+              "cpu": "",
+              "criticalErrorsCount": "",
+              "driverVersion": "",
+              "enabledStatus": "",
+              "infoErrorsCount": "",
+              "memoryInBytes": "",
+              "policyConfigVersion": "",
+              "runningStatus": "",
+              "serviceVersion": "",
+              "timestampInUnix": ""
+          },
+          "as": "Example ISP Inc.",
+          "asn": "64500",
+          "city": "Example City",
+          "cn": 1,
+          "collection_id": "default",
+          "continent": "SA",
+          "country": "BR",
+          "dem_feature_enabled": 0,
+          "device_hash": "0a1b2c3d4e5f6a7b8c9d0e1f",
+          "enriched": true,
+          "guid": "11112222-3333-4444-5555-666677778888",
+          "heart_beat": false,
+          "hostname": "ABC-XYZ-0001",
+          "idps": [],
+          "isp": "Example ISP Inc.",
+          "last_connected_from_private_ip": "10.20.30.40",
+          "last_connected_from_public_ip": "203.0.113.10",
+          "last_event_timestamp": 1795441802,
+          "latitude": -27,
+          "longitude": -49,
+          "netskope_pop": "US-EAST1",
+          "organization": "Example ISP Inc.",
+          "postal_code": "00000-000",
+          "region": "Example State",
+          "timestamp": 1795441802,
+          "ts": 1795441802,
+          "ty": "client_status",
+          "user_info": {
+              "device_classification_custom_status_id": -2,
+              "orgkey": "a1b2c3d4e5f6g7h8i9j0"
+          },
+          "user_status": 1,
+          "username": "john.smith@example.net",
+          "zipcode": "00000-000"
+      }
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__ProtectedDesktops"
+last_reviewed: '2026-11-23'

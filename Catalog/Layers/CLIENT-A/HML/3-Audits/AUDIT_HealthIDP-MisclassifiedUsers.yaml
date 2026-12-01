@@ -1,0 +1,22 @@
+id: AUDIT_HealthIDP-MisclassifiedUsers
+layer: audit
+project: IDP Health Check Report
+sources_silver:
+- SILVER_HealthIDP-Users
+description: |-
+  Health Check - Accounts with Divergent Classification (IDP):
+
+  Accounts with the "Account Type Changed" column marked as True, that is, with "Expected Account Type" other than "-" and different from "Account Type" - the current classification in Identity Protection diverges from the one expected by the OU and job title rules. Accounts with a manually confirmed classification ("Account Type Confirmed") are also included, since the OU always prevails.
+
+  Note: they will be stored separately for later tracking and possible automatic reclassification in Identity Protection.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/HealthIDP/YYYY-MM-DD/MisclassifiedUsers.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthIDP"
+last_reviewed: '2026-11-19'

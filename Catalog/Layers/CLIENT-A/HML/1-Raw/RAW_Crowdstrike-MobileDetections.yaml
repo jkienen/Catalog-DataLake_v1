@@ -1,0 +1,181 @@
+id: RAW_Crowdstrike-MobileDetections
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Mobile Detections - Alerts)
+  - GET /alerts/queries/alerts/v2
+  - POST /alerts/entities/alerts/v2
+description: |-
+  Obtains the Falcon for Mobile detections created in the previous month, except those with informational severity, including detection identification and pattern, name and description, severity and confidence, MITRE tactic and technique, the affected device (manufacturer, model, Android version, security patch, and firmware), the posture state at the time of detection (screen lock, bootloader, developer options, encryption, Play Integrity status), the app involved and the installer when the detection concerns an app, the device user, status, and the creation and update dates.
+load_type: Full
+frequency: Monthly
+volume_per_frequency: 0.8Mb
+execution_schedule: On the 1st of the month at 07:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the extraction happens in two steps - the first query returns the detection ids, paginated by offset until it reaches the total reported by the API; the second obtains the detection details, up to 500 ids per call. It is the same endpoint as RAW_Crowdstrike-EDRDetections and RAW_Crowdstrike-IDPDetections, with the Mobile product filter.
+filters: |-
+  Run the query with the following conditions:
+
+  (GET /alerts/queries/alerts/v2)
+  - filter: "product:'mobile'+severity_name:!'Informational'+created_timestamp:>='<1st day of the previous month, 00:00 (UTC-3) converted to UTC>'+created_timestamp:<'<1st day of the current month, 00:00 (UTC-3) converted to UTC>'"
+  - limit: 1000
+  - offset: number of identifiers already obtained (0 on the first call)
+  - sort: "created_timestamp.desc"
+
+  (POST /alerts/entities/alerts/v2)
+  - composite_ids: identifiers obtained in the previous step, up to 500 per call
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/CROWDSTRIKE/YYYY-MM-DD/MobileDetections.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "agent_id": "aaaa1111bbbb2222cccc3333dddd4444",
+    "agent_load_flags": "0",
+    "agent_version": "2026.08.4250006",
+    "aggregate_id": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:ind:aaaa1111bbbb2222cccc3333dddd4444:41114|12",
+    "android_sdk_version": "36",
+    "bootloader_unlocked": "0",
+    "bootloader_version": "A156XXU1AXX01",
+    "cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "composite_id": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:ind:aaaa1111bbbb2222cccc3333dddd4444:41114|12",
+    "computer_name": "mary.major__350000000000001",
+    "confidence": 100,
+    "config_id_base": "65994752",
+    "config_id_build": "4250006",
+    "config_id_platform": "16",
+    "config_version": "0",
+    "context_timestamp": "2026-10-30T14:56:00.263Z",
+    "crawled_timestamp": "2026-10-31T05:22:58.017752948Z",
+    "created_timestamp": "2026-10-31T04:23:57.992153796Z",
+    "data_domains": [
+      "Endpoint"
+    ],
+    "debuggable_app_apk_hashes": "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b",
+    "debuggable_app_dex_hashes": "1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c",
+    "debuggable_app_identifier": "com.example.sample.app",
+    "debuggable_app_image_filename": "/data/app/~~AbCdEfGhIjKlMnOpQrStUv==/com.example.sample.app-WxYz0123456789AbCdEfGh==/base.apk",
+    "debuggable_app_installer": "com.google.android.packageinstaller",
+    "debuggable_app_installer_package_name": "com.google.android.packageinstaller",
+    "debuggable_app_is_debuggable": "1",
+    "debuggable_app_label": "Sample App",
+    "debuggable_app_version": "1.0-sample",
+    "debuggable_certificate_thumbprints_sha1": "2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d",
+    "debuggable_certificate_thumbprints_sha256": "3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e",
+    "description": "Debuggable flag is default false for non dev builds. Detection of flag to be true. Trigger based on periodic scan.",
+    "developer_options_enabled": "0",
+    "display_name": "DebuggableFlagTurnedOn",
+    "enrollment_email": "mary.major@example.com",
+    "falcon_app_trusted": true,
+    "falcon_host_link": "https://falcon.crowdstrike.com/mobile/detections/1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:ind:aaaa1111bbbb2222cccc3333dddd4444:41114%7C12?_cid=x00000aaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "firmware_build_fingerprint": "samsung/a15xub/a15x:16/BP4A.251205.006/A156XXU1AXX01:user/release-keys",
+    "firmware_build_time": "2026-07-15T18:38:43.000Z",
+    "firmware_build_type": "user",
+    "fma_version_code": "4250006",
+    "host_names": [
+      "mary.major__350000000000001"
+    ],
+    "id": "ind:aaaa1111bbbb2222cccc3333dddd4444:41114|12",
+    "installer_app_apk_hashes": "4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f",
+    "installer_app_dex_hashes": "5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a",
+    "installer_app_identifier": "com.google.android.packageinstaller",
+    "installer_app_image_filename": "/system/priv-app/GooglePackageInstaller/GooglePackageInstaller.apk",
+    "installer_app_installer": "System",
+    "installer_app_is_debuggable": "0",
+    "installer_app_label": "Package installer",
+    "installer_app_version": "16-14547281",
+    "installer_certificate_thumbprints_sha1": "6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b",
+    "installer_certificate_thumbprints_sha256": "7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c",
+    "keystore_check_failed": false,
+    "keystore_inconclusive": false,
+    "keystore_insecure": false,
+    "lock_screen_enabled": "0",
+    "mitre_attack": [
+      {
+        "pattern_id": 41114,
+        "tactic_id": "CSTA0009",
+        "technique_id": "CST0024",
+        "tactic": "Insecure security posture",
+        "technique": "Bad device settings"
+      }
+    ],
+    "mobile_brand": "samsung",
+    "mobile_design": "a15x",
+    "mobile_detection_id": "12",
+    "mobile_hardware": "mt6835",
+    "mobile_manufacturer": "samsung",
+    "mobile_model": "SM-A156M",
+    "mobile_product": "a15xub",
+    "mobile_serial": "unknown",
+    "name": "DebuggableFlagTurnedOn",
+    "objective": "Falcon Detection Method",
+    "origin_cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "os_integrity_intact": "1",
+    "os_major_version": "16",
+    "os_minor_version": "0",
+    "os_version": "Android 16",
+    "pattern_id": 41114,
+    "platform": "Android",
+    "platform_version": "Linux localhost 5.15.189-android13-8-33641424 #1 SMP PREEMPT Wed Jul 15 18:39:37 UTC 2026 aarch64",
+    "playintegrity_compatibility_failed": false,
+    "playintegrity_insecure_device": false,
+    "playintegrity_meets_basic_integrity": true,
+    "playintegrity_meets_device_integrity": true,
+    "playintegrity_meets_partial_integrity": false,
+    "playintegrity_meets_strong_integrity": true,
+    "playintegrity_only_basic_integrity": false,
+    "playintegrity_timestamp_expired": false,
+    "poly_id": "AAAaaaaaBBBBbbbbCCCCccccDDDDddddEEEEeeeeFFFFffffGGGGggggHHHHhhhhIIIIiiiiJJJJjjjjKKKKkkkkLLLLllllMMMM==",
+    "product": "mobile",
+    "radio_version": "A156XXU1AXX01,A156XXU1AXX01",
+    "safetynet_verify_apps_enabled": "1",
+    "scenario": "attacker_methodology",
+    "seconds_to_resolved": 0,
+    "seconds_to_triaged": 0,
+    "security_patch_level": "2026-07-05",
+    "selinux_enforcement_policy": "0",
+    "severity": 30,
+    "severity_name": "Low",
+    "show_in_ui": true,
+    "source_hosts": [
+      "mary.major__350000000000001"
+    ],
+    "source_products": [
+      "Falcon for Mobile"
+    ],
+    "source_vendors": [
+      "CrowdStrike"
+    ],
+    "status": "new",
+    "storage_encrypted": "1",
+    "supported_arch": "7",
+    "tactic": "Insecure security posture",
+    "tactic_id": "CSTA0009",
+    "technique": "Bad device settings",
+    "technique_id": "CST0024",
+    "timestamp": "2026-10-31T04:22:56.502Z",
+    "type": "mobile-android-debuggable-flag-turned-on",
+    "unknown_sources_enabled": "0",
+    "updated_timestamp": "2026-10-31T05:22:58.017729327Z",
+    "user_name": "mary.major@example.com",
+    "user_names": [
+      "mary.major@example.com"
+    ],
+    "users": [
+      {
+        "aid": "aaaa1111bbbb2222cccc3333dddd4444",
+        "full_name_is_enriched": false,
+        "idp_id_is_enriched": false
+      }
+    ],
+    "verified_boot_state": 0
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthMobiles"
+last_reviewed: '2026-11-26'

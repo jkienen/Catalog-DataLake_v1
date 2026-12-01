@@ -1,0 +1,143 @@
+id: RAW_Crowdstrike-IDPEndpoints
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Identity Protection Endpoints - GraphQL)
+  - POST /identity-protection/combined/graphql/v1
+description: |-
+  Obtains all non-archived endpoints known to Identity Protection, including entity and host identification, roles (endpoint type and functions), AD computer account (domain, OU, state, creation date, account control flags, and password attributes), Falcon sensor and its version, ZTA score, last IP and last activity, state indicators (inactive, stale, unmanaged, shared, outside the domain), operating system, risk score and risk factors, and the endpoint's associations with users (who logs in, registered owner, and other links), with each user's AD account.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 10Mb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the query is made via GraphQL and paginated by cursor - each page returns up to 1000 entities, and the cursor of the last entity (endCursor) is sent in the next call while there is a next page (hasNextPage).
+filters: |-
+  Run the query with the following conditions:
+
+  - query:
+  "query ($after: Cursor) {
+    entities(types: [ENDPOINT], archived: false, first: 1000, after: $after) {
+      nodes {
+        entityId primaryDisplayName riskScore riskScoreSeverity watched riskFactors { type score }
+        roles { type }
+        accounts {
+          __typename
+          ... on ActiveDirectoryAccountDescriptor { domain ou enabled creationTime userAccountControlFlags passwordAttributes { lastChange aged } }
+        }
+        ... on EndpointEntity {
+          agentId agentVersion ztaScore hostName lastIpAddress mostRecentActivity creationTime
+          inactive stale unmanaged shared nonDomainJoined guestAccountEnabled hasADDomainAdminRole learned impactScore
+          operatingSystemInfo { displayName family target }
+        }
+        associations {
+          bindingType
+          ... on EntityAssociation { entity { type ... on UserEntity { accounts { __typename ... on ActiveDirectoryAccountDescriptor { samAccountName } } } } }
+        }
+      }
+      pageInfo { hasNextPage endCursor }
+    }
+  }"
+  - variables: {"after": endCursor of the previous page, null on the first call}
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Raw/CROWDSTRIKE/YYYY-MM-DD/IDPEndpoints.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+      "entityId": "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "primaryDisplayName": "WKS-0101",
+      "riskScore": 0.61,
+      "riskScoreSeverity": "MEDIUM",
+      "watched": false,
+      "riskFactors": [
+          {
+              "type": "HAS_ATTACK_PATH",
+              "score": 0.55
+          },
+          {
+              "type": "SMB_SIGNING_DISABLED",
+              "score": 0.4
+          }
+      ],
+      "roles": [
+          {
+              "type": "WorkstationRole"
+          }
+      ],
+      "accounts": [
+          {
+              "__typename": "ActiveDirectoryAccountDescriptor",
+              "domain": "CORP.EXAMPLE.COM",
+              "ou": "corp.example.com/EXAMPLE/UNITS/STATE/CITY/SALES DIVISION/SALES DEPARTMENT/INSIDE SALES/COMPUTER",
+              "enabled": true,
+              "creationTime": "2025-03-03T18:46:15.000Z",
+              "userAccountControlFlags": [
+                  "WORKSTATION_TRUST_ACCOUNT"
+              ],
+              "passwordAttributes": {
+                  "lastChange": "2026-11-13T19:03:27.761Z",
+                  "aged": false
+              }
+          }
+      ],
+      "agentId": "aaaa1111bbbb2222cccc3333dddd4444",
+      "agentVersion": "8.10.21408.0",
+      "ztaScore": 99,
+      "hostName": "wks-0101.corp.example.com",
+      "lastIpAddress": "10.20.30.40",
+      "mostRecentActivity": "2026-11-19T19:40:32.596Z",
+      "creationTime": "2025-03-03T18:46:15.000Z",
+      "inactive": false,
+      "stale": false,
+      "unmanaged": false,
+      "shared": false,
+      "nonDomainJoined": false,
+      "guestAccountEnabled": false,
+      "hasADDomainAdminRole": false,
+      "learned": true,
+      "impactScore": 0,
+      "operatingSystemInfo": {
+          "displayName": "Windows 11 Pro 10.0 (26200)",
+          "family": "WINDOWS",
+          "target": "WORKSTATION"
+      },
+      "associations": [
+          {
+              "bindingType": "OWNERSHIP",
+              "entity": {
+                  "type": "USER",
+                  "accounts": [
+                      {
+                          "__typename": "ActiveDirectoryAccountDescriptor",
+                          "samAccountName": "john.doe"
+                      },
+                      {
+                          "__typename": "AzureSsoUserAccountDescriptor"
+                      }
+                  ]
+              }
+          },
+          {
+              "bindingType": "LOGIN",
+              "entity": {
+                  "type": "USER",
+                  "accounts": [
+                      {
+                          "__typename": "ActiveDirectoryAccountDescriptor",
+                          "samAccountName": "john.doe"
+                      }
+                  ]
+              }
+          }
+      ]
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthIDP"
+last_reviewed: '2026-11-19'

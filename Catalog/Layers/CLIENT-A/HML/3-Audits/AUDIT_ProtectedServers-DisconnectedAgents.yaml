@@ -1,0 +1,22 @@
+id: AUDIT_ProtectedServers-DisconnectedAgents
+layer: audit
+project: Protected Servers
+sources_silver:
+- SILVER_ProtectedServers-Inventory
+description: |-
+  Protected Servers - Agents without Connection (SIEM):
+
+  SIEM agents with "Status" equal to Disconnected or Never Connected for more than 7 days - counted from the last keep alive ("Last Keep Alive") for the disconnected ones and from the registration ("Registered") for those that never connected -, with the name, IP, system and days without connection ("Days Offline") of each one. These agents do not enter the inventory, which only considers the active agents.
+
+  Note: they will be stored separately for later tracking and possible automatic removal.
+storage_notes: |-
+  Storage will be done in the Silver layer; the structured data will be kept ready for queries feeding the indicator calculations.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-A/Silver/ProtectedServers/YYYY-MM-DD/DisconnectedAgents.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the data.
+owner: "Cyber Security Team"
+source_repo: "CYBER__ProtectedServers"
+last_reviewed: '2026-12-01'
