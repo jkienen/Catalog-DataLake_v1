@@ -1,0 +1,87 @@
+id: RAW_Crowdstrike-AdmissionPolicies
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Admission Control Policies)
+  - GET /admission-control-policies/queries/policies/v1
+  - GET /admission-control-policies/entities/policies/v1
+description: |-
+  Obtains the Kubernetes Admission Control policies, including whether they are active and default, the precedence, the rule groups with their namespaces and labels, the action of each default rule (alert or block), and the image assessment and unassessed image handling settings.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 2Kb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the extraction happens in two steps - the first query returns the identifiers, the second retrieves the detail of each one. The default rules carry only code and action; the API does not provide the name of each rule.
+filters: |-
+  Run the query with the following conditions:
+
+  (GET /admission-control-policies/queries/policies/v1)
+  - limit: 500
+
+  (GET /admission-control-policies/entities/policies/v1)
+  - ids: identifiers obtained in the previous step
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-B/Raw/CROWDSTRIKE/YYYY-MM-DD/AdmissionPolicies.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "id": "aaaa1111bbbb2222cccc3333dddd4444",
+    "name": "Default Policy (cluster)",
+    "policy_type": "admission-control",
+    "description": "The default policy is applied to hosts not assigned a higher precedence policy to ensure only assigned clusters are monitored.",
+    "is_enabled": true,
+    "is_default": true,
+    "host_groups": null,
+    "precedence": 1,
+    "rule_groups": [
+      {
+        "id": "bbbb2222cccc3333dddd4444eeee5555",
+        "name": "Default",
+        "description": "",
+        "is_default": true,
+        "labels": [
+          {
+            "id": "cccc3333dddd4444eeee5555ffff6666",
+            "key": "*",
+            "value": "*",
+            "operator": "eq"
+          }
+        ],
+        "namespaces": [
+          {
+            "id": "dddd4444eeee5555ffff6666aaaa7777",
+            "value": "*"
+          }
+        ],
+        "default_rules": [
+          {
+            "code": "201000",
+            "action": "Alert"
+          },
+          {
+            "code": "201001",
+            "action": "Alert"
+          }
+        ],
+        "custom_rules": [],
+        "deny_on_error": {
+          "deny": false
+        },
+        "image_assessment": {
+          "enabled": false,
+          "unassessed_handling": "Allow Without Alert"
+        }
+      }
+    ]
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

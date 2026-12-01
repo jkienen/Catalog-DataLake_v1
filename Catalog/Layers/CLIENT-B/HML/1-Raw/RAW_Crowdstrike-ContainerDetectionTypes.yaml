@@ -1,0 +1,46 @@
+id: RAW_Crowdstrike-ContainerDetectionTypes
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Container Detection Types)
+  - GET /container-security/combined/detections/v1
+description: |-
+  Obtains the catalog of container detection types found in the environment (credentials in the image, container running as root, insecure Dockerfile instructions and others), with the type, the title, the actual severity of each one, the description, the remediation, the affected images and containers, and the last detection.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 23Kb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+filters: |-
+  Run the query with the following conditions:
+
+  - limit: 500
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-B/Raw/CROWDSTRIKE/YYYY-MM-DD/ContainerDetectionTypes.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "detection_id": "aaaa1111-bbbb-2222-cccc-3333dddd4444",
+    "detection_name": "AWSCredsFoundInImage",
+    "detection_type": "Secret",
+    "title": "AWS credentials found",
+    "detection_severity": "critical",
+    "description": "AWS credential or sensitive information is exposed in the image. This creates\na security risk as it allows anyone, with access to image, to read these credentials.\n",
+    "remediation": "Use kubernetes secrets or docker secrets or similar secret management system and avoid\nexposure of such sensitive information\n",
+    "images_impacted": 1,
+    "containers_impacted": 0,
+    "last_detected": "2026-11-27T05:08:27Z",
+    "details": [
+      "awsCreds:at path /var/log/dnf.librepo.log - aws_mgr_id matches at lines [29,48,53]"
+    ]
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

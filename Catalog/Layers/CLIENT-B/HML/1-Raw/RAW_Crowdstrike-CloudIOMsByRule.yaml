@@ -1,0 +1,79 @@
+id: RAW_Crowdstrike-CloudIOMsByRule
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Cloud IOMs by Rule)
+  - GET /cloud-security-evaluations/combined/ioms-by-rule/v1
+description: |-
+  Obtains the configuration rules (misconfiguration indicators) evaluated on the cloud accounts and Kubernetes clusters, except those with informational severity, one per rule, account and region, with the number of failing resources and of evaluated resources, the severity, the compliance controls linked to the rule (framework, control and benchmark), and the account tags.
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 817Kb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: it is the same endpoint used to discover the platforms present in compliance (SILVER_HealthCloudSec-Compliance), with the same filter.
+filters: |-
+  Run the query with the following conditions:
+
+  - filter: "severity:!'informational'"
+  - limit: 500
+  - offset: number of rules already obtained (0 on the first call)
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-B/Raw/CROWDSTRIKE/YYYY-MM-DD/CloudIOMsByRule.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "cloud_provider": "gcp",
+    "account_id": "projects/123456789012",
+    "misconfigurations": 10,
+    "assessed_assets": 11,
+    "rule": {
+      "rule_id": "aaaa1111-bbbb-2222-cccc-3333dddd4444",
+      "rule_name": "GCP Storage Bucket versioning not enabled"
+    },
+    "severity": "medium",
+    "compliance": [
+      {
+        "framework": "CIS",
+        "name": "Establish and Maintain a Data Recovery Process",
+        "type": "Data Recovery",
+        "version": "11.1",
+        "benchmarks": [
+          {
+            "name": "CIS Controls v8",
+            "version": "v8"
+          }
+        ]
+      },
+      {
+        "framework": "NIST",
+        "name": "The confidentiality, integrity, and availability of data-at-rest are protected",
+        "type": "PROTECT",
+        "version": "PR.DS-01",
+        "benchmarks": [
+          {
+            "name": "NIST CSF v2.0",
+            "version": "CSF v2.0"
+          }
+        ]
+      }
+    ],
+    "region": "us",
+    "tags": {
+      "cost": "example",
+      "environment": "example-organization",
+      "iac": "true",
+      "terraform": "true"
+    }
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

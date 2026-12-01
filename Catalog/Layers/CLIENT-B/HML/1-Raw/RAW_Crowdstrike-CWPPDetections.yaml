@@ -1,0 +1,85 @@
+id: RAW_Crowdstrike-CWPPDetections
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Cloud Workload Detections - Alerts)
+  - GET /alerts/queries/alerts/v2
+  - POST /alerts/entities/alerts/v2
+description: |-
+  Obtains the cloud workload and container detections (Falcon Cloud Security) created in the previous month, except the Kubernetes misconfiguration alerts, including the detection type and pattern, title, description and remediation, the image involved (registry, repository, tag, digest, base system and size) or the container and process in the case of behavioral drift, whether it was blocked, severity, status, and the creation and update dates.
+load_type: Full
+frequency: Monthly
+volume_per_frequency: 2.5Mb
+execution_schedule: On the 1st of the month at 07:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+
+  Note: the extraction happens in two steps - the first query returns the detection identifiers, paginated by offset until reaching the total reported by the API; the second retrieves the detection details, up to 500 identifiers per call. It is the same endpoint as RAW_Crowdstrike-EDRDetections, with the cloud workload product filter. Image detections arrive with informational severity; the actual severity comes from RAW_Crowdstrike-ContainerDetectionTypes.
+filters: |-
+  Run the query with the following conditions:
+
+  (GET /alerts/queries/alerts/v2)
+  - filter: "product:'cwpp'+type:!'cwpp-k8s-ioms'+created_timestamp:>='<1st day of the previous month, 00:00 (UTC-3) converted to UTC>'+created_timestamp:<'<1st day of the current month, 00:00 (UTC-3) converted to UTC>'"
+  - limit: 1000
+  - offset: number of identifiers already obtained (0 on the first call)
+  - sort: "created_timestamp.desc"
+
+  (POST /alerts/entities/alerts/v2)
+  - composite_ids: identifiers obtained in the previous step, up to 500 per call
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-B/Raw/CROWDSTRIKE/YYYY-MM-DD/CWPPDetections.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "agent_id": "aaaa1111bbbb2222cccc3333dddd4444",
+    "aggregate_id": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:cwpp:1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b",
+    "cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "composite_id": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:cwpp:1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b",
+    "crawled_timestamp": "2026-11-24T14:56:59.327007605Z",
+    "created_timestamp": "2026-10-29T13:06:55.86491136Z",
+    "cwpp_detect_id": "aaaa1111-bbbb-2222-cccc-3333dddd4444",
+    "cwpp_image_combined_name": "https://us-central1-docker.pkg.dev (example-project/EXAMPLE REPO)/example-project/app/example-service:1a2b3c4d",
+    "description": "ADD instruction potentially could retrieve files from remote URLs and perform\noperations such as unpacking. Thus, ADD instruction introduces risks such as adding\nmalicious files from URLs without scanning and unpacking procedure vulnerabilities.\nCOPY instruction copies the files from the local host machine to the container file\nsystem.' \n",
+    "details": "{\"Match\":\"ADD alpine-minirootfs-3.20.6-x86_64.tar.gz / # buildkit\"}",
+    "detection_type": "CIS",
+    "event_id": "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b",
+    "event_type": "OciImageScanDetectionEvent",
+    "id": "cwpp:1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b",
+    "image_architecture": "amd64",
+    "image_created_at": "2026-10-29T07:46:30-04:00",
+    "image_digest": "1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c",
+    "image_id": "2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d",
+    "image_registry": "https://us-central1-docker.pkg.dev (example-project/EXAMPLE REPO)",
+    "image_repository": "example-project/app/example-service",
+    "image_size": "918727268",
+    "image_tag": "1a2b3c4d",
+    "name": "ADDInstructionInDockerfile",
+    "origin_cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "os_name": "Alpine",
+    "os_version": "3.20.6",
+    "pattern_id": 200000,
+    "poly_id": "AAAAaaaaBBBBbbbbCCCCccccDDDDddddEEEEeeeeFFFFffffGGGGggggHHHHhhhhIIII==",
+    "product": "cwpp",
+    "remediation": "Use COPY instead of ADD in Dockerfile.\n",
+    "seconds_to_resolved": 0,
+    "seconds_to_triaged": 0,
+    "severity": 3,
+    "severity_name": "Informational",
+    "show_in_ui": true,
+    "source_products": [
+      "Falcon Cloud Security"
+    ],
+    "status": "new",
+    "timestamp": "2026-11-24T14:55:43Z",
+    "title": "Use COPY instead of ADD in Dockerfile",
+    "type": "cwpp-image-scan-detections",
+    "updated_timestamp": "2026-11-24T14:56:59.327000475Z"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'

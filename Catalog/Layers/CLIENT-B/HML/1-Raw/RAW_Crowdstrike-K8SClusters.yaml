@@ -1,0 +1,56 @@
+id: RAW_Crowdstrike-K8SClusters
+layer: raw
+platform: Crowdstrike
+endpoint: |-
+  (Kubernetes Clusters)
+  - GET /container-security/combined/clusters/v2
+description: |-
+  Obtains the Kubernetes clusters monitored by Falcon, including cloud provider, service and region, Kubernetes version, cluster and management status, and the Kubernetes Admission Controller coverage (installed, version and last communication).
+load_type: Full
+frequency: Weekly
+volume_per_frequency: 2Kb
+execution_schedule: Sundays at 01:00 AM and on the 1st of the month at 01:00 AM
+extraction_notes: |-
+  The Data Science team will be responsible for running the routine that queries the described endpoint, applying the necessary filters, and storing the data in the Raw layer of the Data Lake.
+filters: |-
+  Run the query with the following conditions:
+
+  - limit: 500
+  - offset: number of clusters already obtained (0 on the first call)
+storage_notes: |-
+  Storage will be done in the Raw layer, containing the data extracted directly from the described API endpoint, without any type of transformation, fully preserving the data.
+
+  The data is organized following the standard naming convention. Additionally, temporal segregation must be maintained by collection period, using the YYYY-MM-DD naming convention, according to the frequency defined by the business. The following pattern must be followed:
+
+  CYBER/CLIENT-B/Raw/CROWDSTRIKE/YYYY-MM-DD/K8SClusters.json
+
+  This organization ensures temporal traceability, ingestion standardization, and ease of auditing the protected server inventory data.
+sample_output: |-
+  {
+    "cid": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d",
+    "cluster_id": "aaaa1111-bbbb-2222-cccc-3333dddd4444",
+    "cluster_name": "prod-cluster-01",
+    "timestamps": {
+      "first_seen": null,
+      "last_seen": "2026-11-29T19:38:11Z"
+    },
+    "agent_coverage": {
+      "kac_coverage": true,
+      "kac_aid": "aaaa1111bbbb2222cccc3333dddd4444",
+      "kac_last_seen": "2026-11-29T19:38:10Z",
+      "kac_config_build": "1007.1024.0003302.15"
+    },
+    "cloud_provider_info": {
+      "cloud_provider": "GCP",
+      "cloud_account_id": "123456789012",
+      "cloud_region": "us-central1",
+      "cloud_service": "GKE (Google Kubernetes Engine)",
+      "cloud_resource_id": "//container.googleapis.com/projects/example-project/zones/us-central1-b/clusters/prod-cluster-01"
+    },
+    "cluster_status": "Active",
+    "kubernetes_version": "1.35",
+    "management_status": "Not managed"
+  }
+owner: "Cyber Security Team"
+source_repo: "CYBER__HealthCloudSec"
+last_reviewed: '2026-11-30'
